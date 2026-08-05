@@ -1,0 +1,298 @@
+@import './fonts.css';
+@import './sections.css';
+
+:root {
+  --ink: #101418;
+  --blue: #0a3ac8;
+  --red: #c81e1e;
+  --paper: #ffffff;
+  --bone: #f6f6f4;
+
+  --text-1: #101418;
+  --text-2: #3e464e;
+  --text-3: #5a636b;
+  --text-4: #74808b;
+  --text-5: #8b939c;
+  --text-6: #9aa2a9;
+
+  --rule: #e3e5e7;
+  --rule-warm: #dcddd9;
+  --rule-input: #c9cdd1;
+
+  --shell: 1440px;
+  --gutter: clamp(20px, 3vw, 40px);
+  --bay: clamp(56px, 6vw, 96px);
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* sticky 헤더에 앵커가 가리지 않도록 */
+  scroll-padding-top: 64px;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text-1);
+  font-family: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--text-1);
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--blue);
+  color: #fff;
+}
+
+input,
+textarea,
+button {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* ─── 레이아웃 프리미티브 ────────────────────────────────────────── */
+
+.shell {
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.band {
+  border-bottom: 1px solid var(--ink);
+}
+
+.bay {
+  padding-block: var(--bay);
+}
+
+/* 섹션 머리표: 「01  회사 개요」 */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.28;
+  max-width: 88px;
+}
+
+.label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-5);
+}
+
+.h2 {
+  font-size: clamp(28px, 2.6vw, 38px);
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.lede {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--text-2);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 정의형 표 (회사 개요 / 연락처 / 오시는 길) */
+.dl {
+  border-top: 2px solid var(--ink);
+}
+
+.dl-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 128px) 1fr;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+
+.dl-row dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-4);
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.dl-row dd {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-1);
+  font-weight: 500;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── 버튼 ──────────────────────────────────────────────────────── */
+
+.btn {
+  --btn-bg: var(--ink);
+  --btn-fg: #fff;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: none;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.25s var(--ease);
+}
+
+/* 호버 시 아래에서 차오르는 면 */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--blue);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.32s var(--ease);
+  z-index: -1;
+}
+
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.btn .arrow {
+  font-family: var(--mono);
+  transition: transform 0.32s var(--ease);
+}
+
+.btn:hover .arrow {
+  transform: translateX(4px);
+}
+
+.btn-ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+.btn-ghost:hover,
+.btn-ghost:focus-visible {
+  color: #fff;
+}
+
+.btn-light {
+  --btn-bg: #fff;
+  --btn-fg: var(--blue);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 15px 24px;
+}
+
+.btn-light::before {
+  background: var(--red);
+}
+
+.btn-light:hover,
+.btn-light:focus-visible {
+  color: #fff;
+}
+
+.btn-blue {
+  --btn-bg: var(--blue);
+}
+
+.btn-blue::before {
+  background: var(--red);
+}
+
+/* ─── 접근성 ────────────────────────────────────────────────────── */
+
+:where(a, button, input, textarea):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 20px;
+  font-size: 14px;
+}
+
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
