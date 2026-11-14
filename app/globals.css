@@ -1,30 +1,53 @@
 @import './fonts.css';
 @import './sections.css';
 
+/*
+ * 제이자원 — 디자인 토큰
+ *
+ * 색은 야드에서 가져왔다. 냉연 강판의 어두운 청회색(steel), 아연 도금판의 밝은 회색
+ * (zinc), 브랜드 마크의 파랑(jblue). 그리고 계량 표시기의 LED 빨강(led) — 이 색은
+ * 계기 안에서만 쓴다. 버튼이나 강조에 번지면 계기가 계기로 안 읽힌다.
+ */
 :root {
-  --ink: #101418;
-  --blue: #0a3ac8;
-  --red: #c81e1e;
-  --paper: #ffffff;
-  --bone: #f6f6f4;
+  --steel: #121a21;
+  --steel-2: #1b252e;
+  --steel-3: #26323c;
+  --zinc: #e7eaec;
+  --zinc-2: #d8dde1;
+  --paper: #f5f6f6;
+  --white: #ffffff;
 
-  --text-1: #101418;
-  --text-2: #3e464e;
-  --text-3: #5a636b;
-  --text-4: #74808b;
-  --text-5: #8b939c;
-  --text-6: #9aa2a9;
+  --ink: #0f1419;
+  --ink-2: #38424b;
+  --ink-3: #66717b;
+  --ink-4: #949fa8;
+  --rule: rgba(15, 20, 25, 0.12);
+  --rule-strong: rgba(15, 20, 25, 0.28);
 
-  --rule: #e3e5e7;
-  --rule-warm: #dcddd9;
-  --rule-input: #c9cdd1;
+  --on-steel: #eef1f3;
+  --on-steel-2: rgba(238, 241, 243, 0.68);
+  --on-steel-3: rgba(238, 241, 243, 0.42);
+  --steel-rule: rgba(238, 241, 243, 0.12);
+
+  --jblue: #0a3ac8;
+  --jblue-hover: #072ea3;
+  --jblue-soft: rgba(10, 58, 200, 0.08);
+
+  --led: #ff3b1e;
+  --led-glow: rgba(255, 59, 30, 0.5);
+  --led-off: rgba(255, 59, 30, 0.07);
+
+  --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', 'Pretendard Variable', Pretendard, ui-monospace, monospace;
+  --seg: 'DSEG7', var(--mono);
 
   --shell: 1440px;
-  --gutter: clamp(20px, 3vw, 40px);
-  --bay: clamp(56px, 6vw, 96px);
-  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --gutter: clamp(20px, 4vw, 56px);
+  --section: clamp(88px, 11vw, 168px);
+  --header-h: 72px;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *,
@@ -35,224 +58,252 @@
 
 html {
   scroll-behavior: smooth;
-  /* sticky 헤더에 앵커가 가리지 않도록 */
-  scroll-padding-top: 64px;
+  scroll-padding-top: var(--header-h);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   background: var(--paper);
-  color: var(--text-1);
-  font-family: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.7;
   word-break: keep-all;
   overflow-wrap: break-word;
   text-wrap: pretty;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
-  color: var(--text-1);
+  color: inherit;
   text-decoration: none;
 }
 
+img {
+  display: block;
+  max-width: 100%;
+}
+
 ::selection {
-  background: var(--blue);
+  background: var(--jblue);
   color: #fff;
 }
 
 input,
 textarea,
-button {
-  font-family: inherit;
+button,
+select {
+  font: inherit;
+  color: inherit;
 }
 
 h1,
 h2,
 h3,
-p {
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
   margin: 0;
 }
 
-/* ─── 레이아웃 프리미티브 ────────────────────────────────────────── */
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+/* ─── 골격 ─────────────────────────────────────────────────────────── */
 
 .shell {
+  width: 100%;
   max-width: var(--shell);
   margin: 0 auto;
   padding-inline: var(--gutter);
 }
 
-.band {
-  border-bottom: 1px solid var(--ink);
+.section {
+  padding-block: var(--section);
 }
 
-.bay {
-  padding-block: var(--bay);
+.on-steel {
+  background: var(--steel);
+  color: var(--on-steel);
 }
 
-/* 섹션 머리표: 「01  회사 개요」 */
-.eyebrow {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--red);
-  display: flex;
+.on-zinc {
+  background: var(--zinc);
+}
+
+.on-white {
+  background: var(--white);
+}
+
+/* ─── 글자 ─────────────────────────────────────────────────────────── */
+
+/* 섹션 머리표. 장식 번호 없이 무엇에 관한 섹션인지만. */
+.kicker {
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-}
-
-.eyebrow::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.28;
-  max-width: 88px;
-}
-
-.label {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-5);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
-.h2 {
-  font-size: clamp(28px, 2.6vw, 38px);
-  line-height: 1.25;
+.kicker::before {
+  content: '';
+  width: 18px;
+  height: 2px;
+  background: var(--jblue);
+}
+
+.on-steel .kicker {
+  color: var(--on-steel-3);
+}
+
+.on-steel .kicker::before {
+  background: var(--on-steel);
+}
+
+.display {
+  font-size: clamp(36px, 4.6vw, 70px);
+  line-height: 1.08;
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
 }
 
 .lede {
-  font-size: 16px;
-  line-height: 1.8;
-  color: var(--text-2);
+  font-size: clamp(17px, 1.3vw, 19px);
+  line-height: 1.75;
+  color: var(--ink-2);
+  max-width: 46ch;
+}
+
+.on-steel .lede {
+  color: var(--on-steel-2);
+}
+
+.mono {
+  font-family: var(--mono);
 }
 
 .num {
   font-variant-numeric: tabular-nums;
 }
 
-/* 정의형 표 (회사 개요 / 연락처 / 오시는 길) */
-.dl {
-  border-top: 2px solid var(--ink);
-}
-
-.dl-row {
+.section-head {
   display: grid;
-  grid-template-columns: minmax(96px, 128px) 1fr;
-  gap: 24px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--rule);
-  align-items: baseline;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px clamp(32px, 6vw, 96px);
+  align-items: end;
+  margin-bottom: clamp(48px, 6vw, 88px);
 }
 
-.dl-row dt {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--text-4);
-  letter-spacing: 0.02em;
-  margin: 0;
+.section-head .kicker {
+  grid-column: 1 / -1;
 }
 
-.dl-row dd {
-  margin: 0;
-  font-size: 15px;
-  color: var(--text-1);
-  font-weight: 500;
-  line-height: 1.6;
-  font-variant-numeric: tabular-nums;
+.section-head .lede {
+  justify-self: end;
 }
 
-/* ─── 버튼 ──────────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .section-head {
+    grid-template-columns: 1fr;
+  }
+
+  .section-head .lede {
+    justify-self: start;
+  }
+}
+
+/* ─── 버튼 ─────────────────────────────────────────────────────────── */
 
 .btn {
-  --btn-bg: var(--ink);
-  --btn-fg: #fff;
-  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 16px 24px;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 26px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--jblue);
+  color: #fff;
   font-size: 16px;
-  font-weight: 600;
-  background: var(--btn-bg);
-  color: var(--btn-fg);
-  border: none;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  overflow: hidden;
-  isolation: isolate;
-  transition: color 0.25s var(--ease);
+  transition: background 0.22s var(--ease), color 0.22s var(--ease), border-color 0.22s var(--ease), transform 0.22s var(--ease);
 }
 
-/* 호버 시 아래에서 차오르는 면 */
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--blue);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 0.32s var(--ease);
-  z-index: -1;
-}
-
-.btn:hover::before,
-.btn:focus-visible::before {
-  transform: scaleY(1);
+.btn:hover {
+  background: var(--jblue-hover);
 }
 
 .btn .arrow {
+  display: inline-block;
   font-family: var(--mono);
-  transition: transform 0.32s var(--ease);
+  transition: transform 0.28s var(--ease-out);
 }
 
 .btn:hover .arrow {
   transform: translateX(4px);
 }
 
-.btn-ghost {
-  --btn-bg: transparent;
-  --btn-fg: var(--ink);
-  border: 1px solid var(--ink);
+.btn-line {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
 }
 
-.btn-ghost:hover,
-.btn-ghost:focus-visible {
-  color: #fff;
+.btn-line:hover {
+  background: currentColor;
 }
 
-.btn-light {
-  --btn-bg: #fff;
-  --btn-fg: var(--blue);
-  font-weight: 700;
-  font-size: 15px;
-  padding: 15px 24px;
+.btn-line:hover > * {
+  color: var(--steel);
 }
 
-.btn-light::before {
-  background: var(--red);
+.on-paper .btn-line:hover > *,
+.btn-line.dark:hover > * {
+  color: var(--paper);
 }
 
-.btn-light:hover,
-.btn-light:focus-visible {
-  color: #fff;
+.btn-white {
+  background: #fff;
+  color: var(--steel);
 }
 
-.btn-blue {
-  --btn-bg: var(--blue);
+.btn-white:hover {
+  background: var(--zinc);
 }
 
-.btn-blue::before {
-  background: var(--red);
+.btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
 }
 
-/* ─── 접근성 ────────────────────────────────────────────────────── */
+/* ─── 접근성 ───────────────────────────────────────────────────────── */
 
-:where(a, button, input, textarea):focus-visible {
-  outline: 2px solid var(--blue);
+:where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--jblue);
   outline-offset: 3px;
+}
+
+.on-steel :where(a, button):focus-visible,
+.hero :where(a, button):focus-visible {
+  outline-color: #fff;
 }
 
 .skip-link {

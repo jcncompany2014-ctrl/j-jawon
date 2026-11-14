@@ -1,48 +1,46 @@
-import { PRINCIPLES, PROFILE } from '@/lib/content';
-import { LineReveal, Reveal } from './motion-primitives';
+import { COMPANY, HISTORY, PROFILE } from '@/lib/content';
+import { Reveal } from './motion-primitives';
 
+/**
+ * 숫자 카드 네 장 대신 한 문장. 수치만 진하게 두고 나머지는 흐리게 — 훑어도 숫자가
+ * 읽히고, 읽으면 문장이 된다. 연혁은 실제로 시간 순서라 연도를 축으로 깐다.
+ */
 export function Company() {
   return (
-    <section id="company" className="band">
+    <section id="company" className="section company">
       <div className="shell">
-        <div className="split">
-          <div className="split-left">
-            <div className="eyebrow">01 &nbsp;회사 개요</div>
-            <h2 className="h2">
-              <LineReveal
-                lines={['트럭 한 대에서', '연 1,500억 규모의', '자원순환 인프라로']}
-              />
-            </h2>
-            <p className="lede">
-              1998년 인천에서 철스크랩 수집으로 시작했습니다. 지금은 비철금속, 사업장·지정폐기물,
-              산업 부산물 재자원화, 공장 철거·설비 매입, 자체 운송까지 전 과정을 직접 수행합니다.
-            </p>
-            <p className="lede">
-              직접 수거·직접 가공 체계라서 발생처의 물량 변동과 단가 리스크를 우리가 흡수합니다.
-              계량은 전자계량대에서, 정산은 정해진 날짜에, 증빙은 요청 즉시 제출합니다.
-            </p>
+        <p className="kicker">회사</p>
 
-            <ol className="principles">
-              {PRINCIPLES.map((p, i) => (
-                <Reveal as="li" key={p.no} delay={i * 0.08}>
-                  <span className="principle-no">{p.no}</span>
-                  <span className="principle-text">{p.text}</span>
-                </Reveal>
-              ))}
-            </ol>
-          </div>
+        <Reveal>
+          <p className="statement">
+            <b>{COMPANY.foundedYear}년</b>부터 인천 서구에서, 임직원 <b>{COMPANY.staff}명</b>이 직영으로
+            연 <b>36만 톤</b>을 계량하고 가공합니다. 연매출 <b>1,500억 원</b>, <b>현대제철 협력사</b>입니다.
+          </p>
+        </Reveal>
 
-          <div className="split-right">
-            <div className="label table-caption">표 01 — 회사 개요</div>
-            <dl className="dl">
-              {PROFILE.map((row) => (
-                <div className="dl-row" key={row.k}>
-                  <dt>{row.k}</dt>
-                  <dd>{row.v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <dl className="profile">
+          {PROFILE.map((row) => (
+            <div key={row.k} className="profile-row">
+              <dt className="mono">{row.k}</dt>
+              <dd>{row.v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="history">
+          <h3 className="history-title mono">연혁 {HISTORY[0].year} — {HISTORY[HISTORY.length - 1].year}</h3>
+          <ol className="history-track">
+            {HISTORY.map((h) => (
+              <li key={h.year} className="history-item">
+                <span className="history-year num">{h.year}</span>
+                <ul>
+                  {h.items.map((it) => (
+                    <li key={it}>{it}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

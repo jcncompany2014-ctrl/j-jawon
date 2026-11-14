@@ -2,8 +2,9 @@
 
 철스크랩·비철금속·폐기물 자원순환 기업 (주)제이자원의 기업 사이트. 원페이지 구성.
 
-- **스택** — Next.js 15 (App Router) · React 19 · TypeScript · Motion · 순수 CSS
-- **배포** — Vercel (리포지토리 루트가 곧 Next.js 루트, 추가 설정 없음)
+- **스택** — Next.js 16 (App Router) · React 19 · TypeScript · Motion · 순수 CSS
+- **배포** — Vercel. `main` 에 푸시하면 자동 배포된다. `vercel.json` 이 프레임워크를 Next.js 로 고정한다
+  (프로젝트가 zip 만 있던 리포에서 임포트돼 프리셋이 "Other" 로 잡혀 있었다 — 지우면 전 페이지 404).
 
 ## 개발
 
@@ -30,36 +31,45 @@ npm run dev
 
 ```
 app/
-  layout.tsx        메타데이터 · JSON-LD(Organization) · 폰트
-  page.tsx          섹션 조립
-  globals.css       디자인 토큰 · 공통 프리미티브
+  layout.tsx        메타데이터 · JSON-LD(Organization)
+  page.tsx          섹션 조립 (구매 담당자가 묻는 순서)
+  globals.css       디자인 토큰 · 버튼 · 공통 골격
   sections.css      섹션별 스타일
-  fonts.css         @font-face (자동 생성, 직접 편집하지 말 것)
+  fonts.css         @font-face — Pretendard·Plex Mono 는 자동 생성, 맨 끝 DSEG7 만 수기
   api/inquiry/      견적문의 수신 라우트
-components/         섹션 컴포넌트 + motion-primitives
+components/
+  WeighIndicator    히어로의 계량 표시기 — 이 사이트의 시그니처
+  Hero · Company · Business · Process · Control · Proof · Esg · Inquiry · Visit · Footer
 lib/content.ts      모든 카피·수치 (문구 수정은 여기서)
-lib/images.ts       사진 메타 + blur placeholder (자동 생성)
-public/fonts/       Pretendard Variable + IBM Plex Mono (셀프호스팅, 107개 서브셋)
-public/images/      야드·설비 사진 (webp)
+lib/images.ts       사진 크기 + blur placeholder (자동 생성)
+public/fonts/       Pretendard Variable · IBM Plex Mono · DSEG7 (계기 숫자, SIL OFL)
+public/images/      사진 10장 (webp)
 ```
 
-문구·수치 변경은 **`lib/content.ts` 한 곳**에서 끝난다. 연간 처리량처럼 여러 섹션에
-반복 등장하는 값은 `COMPANY.throughput` 을 참조하므로 한 번만 고치면 된다.
+문구·수치 변경은 **`lib/content.ts` 한 곳**에서 끝난다. 연간 처리량처럼 여러 곳에 나오는
+값은 `COMPANY.annualTons` 하나를 같이 쓴다.
+
+### 디자인 원칙
+
+- **계량 표시기가 시그니처다.** 이 업종의 신뢰는 계량대에서 생긴다. LED 빨강(`--led`)은
+  계기 안에서만 쓴다 — 버튼·강조에 번지면 계기가 계기로 안 읽힌다.
+- 색은 야드에서 가져왔다: 냉연 강판(`--steel`) · 아연 도금판(`--zinc`) · 브랜드 마크 파랑(`--jblue`).
+- 번호(01–04)는 실제 순서가 있는 곳(처리 과정)에만 단다. 목차·섹션 제목에는 달지 않는다.
+- 같은 사진을 두 번 쓰지 않는다. 운송 카드에 사진이 없는 이유다(트럭 사진은 처리 과정에서 쓴다).
 
 ## 교체가 필요한 자리표시
 
-원본 디자인이 명시적으로 "추후 교체" 로 표시한 항목들.
+- **사진 10장** — 전부 AI 생성 이미지(원본 시안 4장 + Higgsfield 6장). 실제 야드·계량대·설비·차량
+  촬영본으로 교체한다. 같은 파일명으로 `public/images/` 에 넣고 `lib/images.ts` 의 blur 값을 다시 만든다.
+- **관제 화면** — `components/Control.tsx` 의 수치·차량은 그림용 예시다. 화면 아래에도 그렇게 적혀 있다.
+- **허가 정보** — 허가번호·유효기간이 적힌 실제 증서 기준으로 `CERTS` 갱신.
+- **연락처** — `032-000-0000`, 사업자등록번호, 폐기물처리업 허가번호가 모두 더미.
+- **거래처** — 지금은 업종명. 로고와 실명은 계약 관계 확인 후.
+- **지도** — 구글 지도 임베드가 `COMPANY.address` 로 위치를 찾는다. 주소가 바뀌면 그 값만 고친다.
+- **도메인** — `layout.tsx` / `robots.ts` / `sitemap.ts` 의 `j-jawon.co.kr` 확인.
 
-- **사진 4장** — 현재 AI 생성 이미지. 실제 야드·설비·차량 촬영본으로 교체 (히어로 캡션에
-  `PHOTO REQUIRED` 표기 유지 중)
-- **약도** — `components/Visit.tsx` 의 자리표시를 실제 지도 이미지 또는 지도 임베드로 교체
-- **허가 정보** — 허가번호·유효기간 포함 실제 증서 기준으로 `CERTS` 갱신
-- **연락처** — `032-000-0000`, 사업자등록번호, 폐기물처리업 허가번호가 모두 더미
-- **거래처 로고** — 현재 텍스트. 로고 제공 시 이미지로 교체
-- **도메인** — `layout.tsx` / `robots.ts` / `sitemap.ts` 의 `j-jawon.co.kr` 확인
+## 에셋 메모
 
-## 에셋 생성 메모
-
-`public/fonts/`, `app/fonts.css`, `lib/images.ts`, `public/images/` 는 원본 디자인
-번들(아티팩트 export)에서 추출·최적화한 결과물이다. 사진은 PNG 17.7MB → WebP 1.3MB.
+`public/fonts/`, `app/fonts.css` 의 Pretendard·Plex Mono 와 사진 4장(yard·grapple·processing·trucks)은
+원본 디자인 번들(아티팩트 export)에서 추출했고, 나머지 사진 6장은 Higgsfield(gpt_image_2)로 생성했다.
 원본 번들은 리포지토리에 포함하지 않는다(`.gitignore`).
