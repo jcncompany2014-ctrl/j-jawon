@@ -1,0 +1,130 @@
+/*  ESG  */
+
+.esg {
+  background: var(--jblue);
+  color: #fff;
+}
+
+.esg .kicker {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.esg .kicker::before {
+  background: #fff;
+}
+
+.esg-top {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 40px clamp(32px, 6vw, 96px);
+  align-items: end;
+}
+
+.esg-lead {
+  padding-left: clamp(24px, 3vw, 40px);
+  border-left: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.esg-lead-v {
+  font-size: clamp(76px, 9.6vw, 156px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.88;
+}
+
+.esg-lead-v .esg-unit {
+  font-size: 0.22em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-left: 10px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.esg-lead-l {
+  margin-top: 20px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.esg-lead-n {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 40ch;
+}
+
+.esg-rest {
+  margin-top: clamp(64px, 8vw, 112px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(24px, 3vw, 48px);
+}
+
+.esg-rest > div {
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.esg-rest dt {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.esg-rest dd {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.esg-v {
+  font-size: clamp(40px, 3.6vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.esg-v small {
+  font-size: 0.34em;
+  font-weight: 700;
+  margin-left: 5px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.esg-n {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.esg-foot {
+  margin-top: clamp(56px, 7vw, 88px);
+  padding-top: 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.32);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.esg-foot p {
+  max-width: 52ch;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+@media (max-width: 960px) {
+
+  .esg-rest {
+    grid-template-columns: 1fr;
+    row-gap: 28px;
+  }
+
+  .esg-top {
+    grid-template-columns: 1fr;
+  }
+}

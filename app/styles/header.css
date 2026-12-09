@@ -1,0 +1,270 @@
+/*  헤더  */
+
+.hdr {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  color: #fff;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+/* 사진 위에서도 글자가 읽히도록 위쪽만 살짝 어둡게 */
+.hdr::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -40px;
+  background: linear-gradient(rgba(8, 11, 14, 0.5), rgba(8, 11, 14, 0));
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+
+.hdr.is-solid {
+  background: rgba(245, 246, 246, 0.94);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  color: var(--ink);
+  box-shadow: 0 1px 0 var(--rule);
+}
+
+.hdr.is-solid::before {
+  opacity: 0;
+}
+
+.hdr-bar {
+  position: relative;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.hdr-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  flex-shrink: 0;
+}
+
+/* 원본 시안의 마크: 파란 사각형, 흰 J, 아래 빨간 띠 */
+.hdr-logo {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--jblue);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: 3px;
+  flex-shrink: 0;
+}
+
+.hdr-logo::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: #c81e1e;
+}
+
+.hdr-name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.hdr-nav {
+  display: flex;
+  gap: clamp(18px, 2.2vw, 34px);
+  margin-left: clamp(16px, 3vw, 48px);
+}
+
+.hdr-nav a {
+  position: relative;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  opacity: 0.82;
+  padding-block: 6px;
+  transition: opacity 0.2s var(--ease);
+}
+
+.hdr-nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.hdr-nav a:hover,
+.hdr-nav a.is-active {
+  opacity: 1;
+}
+
+.hdr-nav a:hover::after,
+.hdr-nav a.is-active::after {
+  transform: scaleX(1);
+}
+
+.hdr.is-solid .hdr-nav a.is-active::after {
+  background: var(--jblue);
+}
+
+.hdr-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hdr-tel {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  opacity: 0.82;
+}
+
+.hdr-tel:hover {
+  opacity: 1;
+}
+
+.hdr-cta {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 2px;
+  background: #fff;
+  color: var(--steel);
+  font-size: 15px;
+  font-weight: 700;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.hdr.is-solid .hdr-cta {
+  background: var(--jblue);
+  color: #fff;
+}
+
+.hdr.is-solid .hdr-cta:hover {
+  background: var(--jblue-hover);
+}
+
+.hdr-menu {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+}
+
+.hdr-menu span {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.3s var(--ease-out), top 0.3s var(--ease-out);
+}
+
+.hdr-menu span:first-child {
+  top: 17px;
+}
+
+.hdr-menu span:last-child {
+  top: 25px;
+}
+
+.hdr-menu[aria-expanded='true'] span:first-child {
+  top: 21px;
+  transform: rotate(45deg);
+}
+
+.hdr-menu[aria-expanded='true'] span:last-child {
+  top: 21px;
+  transform: rotate(-45deg);
+}
+
+.hdr-sheet {
+  position: fixed;
+  inset: var(--header-h) 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: 24px 32px;
+  overflow-y: auto;
+}
+
+.hdr-sheet[hidden] {
+  display: none;
+}
+
+.hdr-sheet nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.hdr-sheet nav a {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hdr-sheet nav a:last-child {
+  color: var(--jblue);
+}
+
+.hdr-sheet-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 1180px) {
+  .hdr-tel {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+
+  .hdr-nav {
+    display: none;
+  }
+
+  .hdr-menu {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+
+  .hdr-name {
+    font-size: 17px;
+  }
+
+  .hdr-cta {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,156 @@
+/*  오시는 길 · 채용  */
+
+.visit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: stretch;
+}
+
+.visit-title {
+  margin-top: 20px;
+  font-size: clamp(34px, 3.8vw, 58px);
+}
+
+.visit-list {
+  margin-top: 36px;
+  border-top: 2px solid var(--ink);
+}
+
+.visit-list > div {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.visit-list dt {
+  font-size: 12px;
+  color: var(--ink-3);
+  padding-top: 3px;
+}
+
+.visit-list dd {
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+.visit-links {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.visit-links .btn {
+  min-height: 50px;
+  font-size: 15px;
+}
+
+.visit-map {
+  position: relative;
+  min-height: 480px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--zinc-2);
+}
+
+.visit-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  filter: grayscale(0.85) contrast(1.04);
+}
+
+.recruit {
+  margin-top: clamp(88px, 10vw, 152px);
+  padding-top: clamp(48px, 6vw, 72px);
+  border-top: 1px solid var(--rule-strong);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: clamp(32px, 5vw, 80px);
+}
+
+.recruit-head h3 {
+  margin: 18px 0 12px;
+  font-size: clamp(26px, 2.4vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+
+.recruit-head p {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  max-width: 40ch;
+}
+
+.recruit-head a {
+  color: var(--jblue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.jobs li a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 't type' 'm type';
+  column-gap: 20px;
+  row-gap: 2px;
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+  transition: padding 0.3s var(--ease-out), color 0.2s var(--ease);
+}
+
+.jobs li:last-child a {
+  border-bottom: 1px solid var(--rule);
+}
+
+.jobs li a:hover {
+  padding-left: 10px;
+  color: var(--jblue);
+}
+
+.job-t {
+  grid-area: t;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.job-m {
+  grid-area: m;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.job-type {
+  grid-area: type;
+  align-self: center;
+  font-size: 12px;
+  color: var(--jblue);
+}
+
+@media (max-width: 960px) {
+
+  .visit-grid,
+  .recruit {
+    grid-template-columns: 1fr;
+  }
+
+  .visit-map {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 640px) {
+
+  .visit-list > div {
+    grid-template-columns: 84px 1fr;
+  }
+}

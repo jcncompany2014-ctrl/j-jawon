@@ -1,0 +1,259 @@
+/*  견적 문의  */
+
+.inq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(40px, 6vw, 104px);
+  align-items: start;
+}
+
+.inq-side {
+  position: sticky;
+  top: calc(var(--header-h) + 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.inq-tel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 22px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  transition: color 0.2s var(--ease);
+}
+
+.inq-tel span {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.inq-tel b {
+  font-size: clamp(34px, 3.6vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.inq-tel:hover {
+  color: var(--jblue);
+}
+
+.inq-info > div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.inq-info dt {
+  font-size: 12px;
+  color: var(--ink-3);
+  padding-top: 3px;
+}
+
+.inq-info dd {
+  font-size: 15.5px;
+}
+
+.inq-info a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inq-card {
+  padding: clamp(24px, 3.4vw, 48px);
+  border-radius: 3px;
+  background: var(--paper);
+}
+
+.inq-form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.inq-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field > span {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.field em {
+  margin-left: 6px;
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--jblue);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--white);
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.field input {
+  height: 54px;
+  padding: 0 15px;
+}
+
+.field textarea {
+  padding: 14px 15px;
+  min-height: 128px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--ink-4);
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--jblue);
+  box-shadow: 0 0 0 3px var(--jblue-soft);
+}
+
+.chips {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.chips legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.chip:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.chip.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.inq-error {
+  padding-left: 14px;
+  border-left: 3px solid #c81e1e;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #a51717;
+}
+
+.inq-error a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.inq-submit {
+  width: 100%;
+  min-height: 62px;
+  font-size: 17px;
+}
+
+.inq-consent {
+  margin-top: -12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+.inq-done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px 0;
+}
+
+.inq-done-tag {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--jblue);
+}
+
+.inq-done h3 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.inq-done p {
+  font-size: 16px;
+  color: var(--ink-2);
+  max-width: 40ch;
+}
+
+@media (max-width: 960px) {
+
+  .inq-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .inq-side {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+
+  .inq-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .inq-info > div {
+    grid-template-columns: 84px 1fr;
+  }
+}

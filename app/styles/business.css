@@ -1,0 +1,157 @@
+/*  사업  */
+
+.biz-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: clamp(270px, 24vw, 370px);
+  gap: 12px;
+}
+
+.biz {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--steel);
+  color: #fff;
+  isolation: isolate;
+}
+
+.biz-steel {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.biz-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  transition: transform 1s var(--ease-out);
+}
+
+.biz:hover .biz-photo {
+  transform: scale(1.045);
+}
+
+.biz-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(9, 13, 17, 0) 30%, rgba(9, 13, 17, 0.55) 62%, rgba(9, 13, 17, 0.92) 100%);
+}
+
+.biz-body {
+  width: 100%;
+  padding: clamp(20px, 2.2vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.biz-en {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.biz-title {
+  font-size: clamp(21px, 1.8vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+.biz-steel .biz-title {
+  font-size: clamp(28px, 3vw, 44px);
+}
+
+.biz-desc {
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 44ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.biz-steel .biz-desc,
+.biz-text .biz-desc {
+  -webkit-line-clamp: unset;
+  display: block;
+}
+
+.biz-steel .biz-desc {
+  font-size: 16.5px;
+}
+
+.biz-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11.5px;
+}
+
+.biz-tags li {
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 2px;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* 사진 없는 카드 — 숫자 하나로 */
+.biz-text {
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  background: var(--steel-2);
+}
+
+.biz-figure {
+  padding: clamp(20px, 2.2vw, 32px) clamp(20px, 2.2vw, 32px) 0;
+  font-size: clamp(72px, 7.4vw, 120px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+
+.biz-figure span {
+  font-size: 0.3em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-left: 6px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 960px) {
+
+  .biz-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .biz-steel {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+}
+
+@media (max-width: 640px) {
+
+  .biz-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: minmax(300px, auto);
+  }
+
+  .biz-steel {
+    grid-column: auto;
+    min-height: 420px;
+  }
+
+  .biz-desc {
+    -webkit-line-clamp: unset;
+    display: block;
+  }
+}

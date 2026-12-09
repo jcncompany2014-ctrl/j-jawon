@@ -1,0 +1,11 @@
+/*  공통 반응형  */
+@media (max-width: 960px) {
+  :root {
+    --header-h: 64px;
+  }
+}
+@media (max-width: 640px) {
+  body {
+    font-size: 16px;
+  }
+}
