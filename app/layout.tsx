@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { COMPANY } from '@/lib/content';
+import { SmoothScroll } from '@/components/SmoothScroll';
+import { MotionRoot } from '@/components/MotionRoot';
 import './globals.css';
 
 const DESCRIPTION =
@@ -88,7 +90,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip-link" href="#top">
           본문 바로가기
         </a>
-        {children}
+        <MotionRoot>{children}</MotionRoot>
+        <SmoothScroll />
       </body>
     </html>
   );

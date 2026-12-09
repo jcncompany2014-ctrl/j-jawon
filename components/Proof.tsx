@@ -3,10 +3,15 @@ import { Reveal } from './motion-primitives';
 
 /**
  * 허가·실적 — 구매 심사 담당자가 확인하는 순서대로. 허가가 먼저, 그다음 해 본 일,
- * 그다음 거래 관계. "준비중"은 숨기지 않고 다르게 표시한다 — 보유와 섞어 쓰면
- * 심사에서 한 번 걸리는 순간 나머지도 의심받는다.
+ * 그다음 거래 관계. 도면의 표제란처럼 칸을 긋고, 칸마다 무엇인지 라벨을 단다.
+ *
+ * "준비중"은 숨기지 않고 빗금으로 다르게 그린다 — 보유와 섞어 쓰면 심사에서 한 번
+ * 걸리는 순간 나머지도 의심받는다. 허가번호는 증서 사본을 받기 전까지 비워 두고 그렇게 밝힌다.
  */
 export function Proof() {
+  const pending = CERTS.filter((c) => c.status === '준비중').length;
+  const held = CERTS.length - pending;
+
   return (
     <section id="proof" className="section on-paper proof">
       <div className="shell">
@@ -28,44 +33,94 @@ export function Proof() {
           </div>
         </header>
 
-        <div className="proof-grid">
-          <div>
-            <h3 className="proof-sub mono">허가 및 등록</h3>
-            <ul className="certs">
-              {CERTS.map((c) => (
-                <li key={c.name} className="cert">
-                  <span className="cert-name">
-                    <b>{c.name}</b>
-                    <span>{c.org}</span>
-                  </span>
-                  <span className={`cert-status${c.status === '준비중' ? ' is-pending' : ''}`}>{c.status}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="proof-foot mono">허가번호·유효기간이 적힌 증서 사본으로 교체 예정</p>
+        <div className="sheet">
+          {/* ── 허가 및 등록 — 표제란 ── */}
+          <div className="sheet-band">
+            <div className="sheet-label">
+              <h3 className="figtag">허가 및 등록</h3>
+              <p className="num">
+                보유·등록 {held} <span aria-hidden="true">/</span> 준비중 {pending}
+              </p>
+            </div>
+
+            <Reveal className="tb xmarks">
+              <div className="tb-cols figtag" aria-hidden="true">
+                <span>허가 · 등록</span>
+                <span>발급 기관</span>
+                <span>상태</span>
+                <span>허가번호</span>
+              </div>
+              <ul className="tb-rows">
+                {CERTS.map((c) => {
+                  const isPending = c.status === '준비중';
+                  return (
+                    <li key={c.name} className={`tb-row${isPending ? ' is-pending' : ''}`}>
+                      <span className="tb-name">{c.name}</span>
+                      <span className="tb-cell">
+                        <span className="tb-k figtag">발급 기관</span>
+                        <span className="tb-org">{c.org}</span>
+                      </span>
+                      <span className="tb-cell">
+                        <span className="tb-k figtag">상태</span>
+                        <span className="tb-status">{c.status}</span>
+                      </span>
+                      <span className="tb-cell">
+                        <span className="tb-k figtag">허가번호</span>
+                        <span className={`tb-no${c.no ? ' num' : ''}`}>
+                          {c.no ?? (isPending ? '취득 후 기재' : '증서 사본 교체 예정')}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="tb-legend">
+                <span className="tb-key">
+                  <i className="sw sw-held" aria-hidden="true" />
+                  보유 · 등록 · 완비
+                </span>
+                <span className="tb-key">
+                  <i className="sw sw-pending" aria-hidden="true" />
+                  준비중 — 아직 보유하지 않음
+                </span>
+                <span className="tb-legend-note">허가번호·유효기간은 증서 사본으로 교체 예정</span>
+              </div>
+            </Reveal>
           </div>
 
-          <div>
-            <h3 className="proof-sub mono">해 온 일</h3>
+          {/* ── 해 온 일 ── */}
+          <div className="sheet-band">
+            <div className="sheet-label">
+              <h3 className="figtag">해 온 일</h3>
+              <p>대표 실적</p>
+            </div>
             <ul className="records">
               {RECORDS.map((r, i) => (
-                <Reveal as="li" key={r.title} delay={i * 0.06} className="record">
-                  <span className="record-tag mono">{r.tag}</span>
+                <Reveal as="li" key={r.title} delay={i * 0.07} className="record">
+                  <p className="record-tag figtag">{r.tag}</p>
                   <h4>{r.title}</h4>
-                  <p>{r.desc}</p>
+                  <p className="record-desc">{r.desc}</p>
                 </Reveal>
               ))}
             </ul>
           </div>
-        </div>
 
-        <div className="clients">
-          <h3 className="proof-sub mono">거래처 <span>로고 제공 시 교체</span></h3>
-          <ul className="clients-grid">
-            {CLIENTS.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
+          {/* ── 거래처 — 십자 격자 로고 벽 ── */}
+          <div className="sheet-band">
+            <div className="sheet-label">
+              <h3 className="figtag">거래처</h3>
+              <p>로고 제공 시 교체</p>
+            </div>
+            <div className="logo-wall">
+              <ul className="logo-grid">
+                {CLIENTS.map((c) => (
+                  <li key={c}>
+                    <span>{c}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </section>

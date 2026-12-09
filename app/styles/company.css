@@ -1,13 +1,19 @@
-/*  회사  */
+/*  회사 — 기록지 한 장: 문장 · 단위 도표 · 표제란 · 연혁  */
+
+/* ─── 한 문장 — 스크롤하며 읽힌다 ───────────────────────────────────
+ * --p(0–1)는 JS 가 문단에 쓴다. 단어마다 --i 로 자기 차례를 계산한다.
+ * 기본값 1 — JS 가 없으면 처음부터 다 읽힌다. */
 
 .statement {
+  --p: 1;
   margin-top: clamp(28px, 3vw, 40px);
   max-width: 1180px;
   font-size: clamp(28px, 3.7vw, 58px);
   line-height: 1.34;
   font-weight: 700;
   letter-spacing: -0.042em;
-  color: #a7b0b8;
+  color: var(--ink-3);
+  word-break: keep-all;
 }
 
 .statement b {
@@ -15,114 +21,602 @@
   font-weight: 800;
 }
 
-.profile {
-  margin-top: clamp(56px, 7vw, 104px);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: clamp(24px, 3vw, 48px);
-  border-top: 2px solid var(--ink);
+.co-word {
+  /* 이 단어의 진행(0–1). 세 단어 폭으로 부드럽게 넘어간다. */
+  --w: clamp(0, calc((var(--p) * (var(--count) + 3) - var(--i)) / 3), 1);
+  display: inline-block;
+  opacity: calc(0.18 + 0.82 * var(--w));
 }
 
-.profile-row {
-  padding: 20px 0 22px;
-  border-bottom: 1px solid var(--rule);
+.co-word-blur {
+  filter: blur(calc((1 - var(--w)) * 5px));
 }
 
-.profile-row dt {
-  font-size: 12px;
-  letter-spacing: 0.06em;
+/* ─── 단위 도표 — 1칸 = 1,000 t, 360칸 ─────────────────────────── */
+
+.ton {
+  margin-top: clamp(72px, 8vw, 120px);
+}
+
+.ton-tag {
   color: var(--ink-3);
-  margin-bottom: 6px;
 }
 
-.profile-row dd {
-  font-size: 17px;
-  font-weight: 600;
+/* 도표 아래: 왼쪽 큰 숫자, 오른쪽 설명 */
+.ton-foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 16px clamp(32px, 5vw, 80px);
+  margin-top: clamp(64px, 6vw, 84px);
+}
+
+.ton-figure {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(8px, 0.9vw, 14px);
+  line-height: 0.92;
+}
+
+.ton-num {
+  /* "360,000" 의 실측 폭(3.92em). 오른쪽 정렬이라 자리 수가 늘어도 단위 t 가 흔들리지 않는다 */
+  display: inline-block;
+  min-width: 3.92em;
+  text-align: right;
+  font-size: clamp(60px, 8vw, 124px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+
+.ton-unit {
+  font-size: clamp(26px, 2.8vw, 42px);
+  font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.5;
-}
-
-.history {
-  margin-top: clamp(72px, 9vw, 128px);
-}
-
-.history-title {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
   color: var(--ink-3);
-  margin-bottom: 22px;
 }
 
-.history-track {
+.ton-note {
+  justify-self: end;
+  max-width: 34ch;
+  text-wrap: balance;
+  padding-bottom: 0.4em;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.ton-chart {
+  /* JS 가 스크롤에 따라 쓴다. 기본값은 "다 참" — JS 없이도 도표가 완성돼 보인다. */
+  --n: 9999;
+  --gap: clamp(2px, 0.28vw, 4px);
+  margin-top: 46px;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(148px, 1fr);
-  gap: 0 clamp(16px, 2vw, 28px);
-  border-top: 2px solid var(--ink);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  padding-bottom: 12px;
+  /* 블록 크기 100 · 100 · 100 · 60 칸 — 열 수(10 · 10 · 10 · 6)에 비례 */
+  grid-template-columns: 10fr 10fr 10fr 6fr;
+  gap: 52px clamp(10px, 1.25vw, 18px);
 }
 
-.history-item {
+.ton-block {
   position: relative;
-  padding-top: 26px;
-  scroll-snap-align: start;
 }
 
-.history-item::before {
+/* 블록 아래 축선 — 블록 사이 틈까지 이어 한 줄로 읽힌다 */
+.ton-block::after {
   content: '';
   position: absolute;
-  top: -7px;
   left: 0;
-  width: 12px;
-  height: 12px;
-  background: var(--paper);
-  border: 2px solid var(--ink);
+  right: calc(-1 * clamp(10px, 1.25vw, 18px));
+  top: calc(100% + 8px);
+  height: 1px;
+  background: var(--rule-strong);
 }
 
-.history-item:last-child::before {
+.ton-block:last-child::after {
+  right: 0;
+}
+
+.ton-cells {
+  display: grid;
+  grid-template-rows: repeat(10, auto);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: var(--gap);
+}
+
+.ton-cells > span {
+  /* 이 칸이 얼마나 찼나(0–1) */
+  --on: clamp(0, calc((var(--n) - var(--k) + 1) / 3), 1);
+  position: relative;
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 1px rgba(15, 20, 25, 0.16);
+}
+
+.ton-cells > span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: var(--on);
+  transform: scale(calc(0.3 + 0.7 * var(--on)));
+}
+
+/* 축 눈금 + 값 */
+.ton-axis {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 18px);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.ton-axis::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -10px;
+  width: 1px;
+  height: 7px;
+  background: var(--ink-3);
+}
+
+.ton-axis-short {
+  display: none;
+}
+
+.ton-axis-end {
+  left: auto;
+  right: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ton-axis-end::before {
+  left: auto;
+  right: 0;
+}
+
+/* 범례 지시선 — 오른쪽 위 칸의 가운데에서 위로 올라가 꺾인다 */
+.ton-lead {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) / 2 - 0.5px);
+  width: 1px;
+  height: 26px;
+  background: var(--ink-3);
+}
+
+.ton-lead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 1px;
+  background: var(--ink-3);
+}
+
+.ton .ton-legend {
+  position: absolute;
+  top: 0;
+  right: 30px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--ink-2);
+  text-transform: none;
+}
+
+.ton-legend i {
+  width: 13px;
+  height: 13px;
+  background: var(--ink);
+}
+
+.ton-lead-m {
+  display: none;
+}
+
+/* ─── 회사 개요 — 도면 표제란 ─────────────────────────────────────── */
+
+.tblock {
+  margin-top: clamp(88px, 9vw, 136px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3.1fr);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+
+.tblock-name {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 22px;
+  border-right: 1px solid var(--ink);
+}
+
+.tblock-label {
+  color: var(--ink-3);
+}
+
+.tblock-ko {
+  margin-top: auto;
+  padding-top: 28px;
+  font-size: clamp(24px, 2.1vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.tblock-en {
+  margin-top: 8px;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+}
+
+/* 칸 사이 괘선은 1px 틈으로 — 바깥 테두리보다 한 단계 가늘게 읽힌다 */
+.tblock-cells {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.15fr);
+  gap: 1px;
+  background: var(--rule-strong);
+}
+
+.tblock-cell {
+  padding: 18px 22px 20px;
+  background: var(--paper);
+}
+
+.tblock-cell dt {
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+
+.tblock-cell dd {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+}
+
+.tblock-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink-3);
+}
+
+/* ─── 연혁 — 실제 축척 자 + 지시선 + 같은 폭 칸 ────────────────────── */
+
+.co-hist {
+  margin-top: clamp(88px, 9vw, 136px);
+}
+
+.co-hist-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.co-hist-title {
+  color: var(--ink-2);
+}
+
+.co-hist-scale {
+  color: var(--ink-3);
+}
+
+.co-hist-ruler {
+  position: relative;
+  height: 40px;
+}
+
+.co-hist-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 1.3s var(--ease-out);
+}
+
+.co-hist-tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 6px;
+  margin-left: -0.5px;
+  background: var(--ink-4);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease) 0.35s;
+}
+
+.co-hist-tick.is-5 {
+  height: 11px;
+  background: var(--ink-3);
+}
+
+.co-hist-tick-label {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ink-3);
+}
+
+.co-hist-mark {
+  position: absolute;
+  bottom: -5px;
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  transform: scale(0);
+  transition: transform 0.5s var(--ease-out) calc(0.55s + var(--i) * 0.07s);
+}
+
+.co-hist-mark.is-now {
   background: var(--jblue);
   border-color: var(--jblue);
 }
 
-.history-year {
+.co-hist-fan {
   display: block;
-  font-size: clamp(28px, 2.6vw, 40px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  margin-bottom: 14px;
+  width: 100%;
+  height: 52px;
+  overflow: visible;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.9s var(--ease-out) 0.7s;
 }
 
-.history-item ul {
+.co-hist-fan line {
+  stroke: var(--ink-4);
+  stroke-width: 1;
+}
+
+.co-hist-list {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+
+.co-hist-item {
+  position: relative;
+  padding: 2px 18px 4px 14px;
+  border-left: 1px solid var(--ink-4);
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.6s var(--ease) calc(0.8s + var(--i) * 0.07s),
+    transform 0.9s var(--ease-out) calc(0.8s + var(--i) * 0.07s);
+}
+
+.co-hist-year {
+  display: block;
+  margin-bottom: 14px;
+  font-size: clamp(30px, 2.7vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.co-hist-item.is-now .co-hist-year {
+  color: var(--jblue);
+}
+
+.co-hist-item ul {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
-.history-item li {
+.co-hist-item ul li {
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--ink-2);
 }
 
-@media (max-width: 960px) {
-
-  .profile {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* 들어온 뒤 */
+.co-hist[data-in='true'] .co-hist-line {
+  transform: scaleX(1);
 }
 
-@media (max-width: 640px) {
+.co-hist[data-in='true'] .co-hist-tick {
+  opacity: 1;
+}
 
-  .profile {
+.co-hist[data-in='true'] .co-hist-mark {
+  transform: scale(1);
+}
+
+.co-hist[data-in='true'] .co-hist-fan {
+  clip-path: inset(0 0 0 0);
+}
+
+.co-hist[data-in='true'] .co-hist-item {
+  opacity: 1;
+  transform: none;
+}
+
+/* ─── 반응형 ─────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+
+  .tblock {
     grid-template-columns: 1fr;
   }
 
-  .history-track {
-    grid-auto-columns: 78%;
+  .tblock-name {
+    border-right: 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .tblock-ko {
+    padding-top: 14px;
+  }
+
+  /* 연혁: 자와 지시선을 빼고 세로 목록. 왼쪽 기준선이 위에서 아래로 그려진다. */
+  .co-hist-ruler,
+  .co-hist-fan,
+  .co-hist-scale {
+    display: none;
+  }
+
+  .co-hist-list {
+    grid-template-columns: 1fr;
+  }
+
+  /* 마디 사이 기준선 — 위 마디에서 아래 마디로 차례로 그려진다 */
+  .co-hist-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 20px;
+    bottom: -9px;
+    width: 1px;
+    background: var(--ink);
+    transform-origin: top center;
+    transform: scaleY(0);
+    transition: transform 0.55s var(--ease) calc(0.2s + var(--i) * 0.11s);
+  }
+
+  .co-hist[data-in='true'] .co-hist-item::after {
+    transform: scaleY(1);
+  }
+
+  .co-hist-item {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 0 14px;
+    padding: 0 0 26px 30px;
+    border-left: 0;
+    transition-delay: calc(0.25s + var(--i) * 0.08s);
+  }
+
+  .co-hist-item:last-child {
+    padding-bottom: 0;
+  }
+
+  .co-hist-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 11px;
+    height: 11px;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+  }
+
+  .co-hist-item.is-now::before {
+    background: var(--jblue);
+    border-color: var(--jblue);
+  }
+
+  .co-hist-year {
+    margin: 0;
+    font-size: 28px;
+  }
+
+  .co-hist-item ul {
+    padding-top: 4px;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .ton-foot {
+    grid-template-columns: 1fr;
+    margin-top: 56px;
+  }
+
+  .ton-note {
+    justify-self: start;
+    padding-bottom: 0;
+  }
+
+  .ton-axis-long {
+    display: none;
+  }
+
+  .ton-axis-short {
+    display: inline;
+  }
+
+  .ton-chart {
+    grid-template-columns: 1fr 1fr;
+    gap: 58px 14px;
+  }
+
+  /* 60칸 블록은 10열 블록과 칸 크기를 맞추려고 폭을 60% 로 */
+  .ton-block:last-child {
+    width: 60%;
+  }
+
+  /* 둘째 줄 블록의 축선은 줄 끝에서 멈춘다 */
+  .ton-block:nth-child(2)::after {
+    right: 0;
+  }
+
+  .ton-lead-d {
+    display: none;
+  }
+
+  .ton-lead-m {
+    display: block;
+  }
+
+  .tblock-cells {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row dense;
+  }
+
+  /* 긴 값은 두 칸을 쓴다: 소재지, 임직원 */
+  .tblock-cell:nth-child(2),
+  .tblock-cell:nth-child(6) {
+    grid-column: span 2;
+  }
+
+  .tblock-cell {
+    padding: 16px 16px 18px;
+  }
+
+  .tblock-cell dd {
+    font-size: 17px;
+  }
+}
+
+/* 동작 줄이기 — 연혁은 들어오기를 기다리지 않고 처음부터 완성된 모습 */
+@media (prefers-reduced-motion: reduce) {
+
+  .co-hist .co-hist-line,
+  .co-hist .co-hist-mark,
+  .co-hist .co-hist-item,
+  .co-hist .co-hist-item::after {
+    transform: none;
+  }
+
+  .co-hist .co-hist-tick,
+  .co-hist .co-hist-item {
+    opacity: 1;
+  }
+
+  .co-hist .co-hist-fan {
+    clip-path: none;
   }
 }

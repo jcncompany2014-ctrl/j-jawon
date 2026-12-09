@@ -1,9 +1,13 @@
-import { COMPANY, HISTORY, PROFILE } from '@/lib/content';
+import { COMPANY, PROFILE } from '@/lib/content';
 import { Reveal } from './motion-primitives';
+import { CompanyStatement } from './CompanyStatement';
+import { CompanyTonnage } from './CompanyTonnage';
+import { CompanyHistory } from './CompanyHistory';
 
 /**
- * 숫자 카드 네 장 대신 한 문장. 수치만 진하게 두고 나머지는 흐리게 — 훑어도 숫자가
- * 읽히고, 읽으면 문장이 된다. 연혁은 실제로 시간 순서라 연도를 축으로 깐다.
+ * 회사 — 계량증명서처럼 읽히는 기록지 한 장.
+ * 한 문장(스크롤하며 읽힘) → 36만 톤 단위 도표(이 섹션의 단 하나의 큰 장면) →
+ * 도면 표제란 형식의 회사 개요 → 실제 축척 연혁. 장식은 표제란 바깥 모서리 십자뿐.
  */
 export function Company() {
   return (
@@ -11,37 +15,32 @@ export function Company() {
       <div className="shell">
         <p className="kicker">회사</p>
 
+        <CompanyStatement />
+
+        <CompanyTonnage />
+
         <Reveal>
-          <p className="statement">
-            <b>{COMPANY.foundedYear}년</b>부터 인천 서구에서, 임직원 <b>{COMPANY.staff}명</b>이 직영으로
-            연 <b>36만 톤</b>을 계량하고 가공합니다. 연매출 <b>1,500억 원</b>, <b>현대제철 협력사</b>입니다.
-          </p>
+          <div className="tblock xmarks">
+            <div className="tblock-name">
+              <p className="figtag tblock-label">회사 개요</p>
+              <p className="tblock-ko">{COMPANY.nameKo}</p>
+              <p className="figtag tblock-en">{COMPANY.legalEn}</p>
+            </div>
+            <dl className="tblock-cells">
+              {PROFILE.map((row) => (
+                <div key={row.k} className="tblock-cell">
+                  <dt className="figtag">{row.k}</dt>
+                  <dd>
+                    {row.v}
+                    {row.note && <span className="tblock-note">{row.note}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </Reveal>
 
-        <dl className="profile">
-          {PROFILE.map((row) => (
-            <div key={row.k} className="profile-row">
-              <dt className="mono">{row.k}</dt>
-              <dd>{row.v}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="history">
-          <h3 className="history-title mono">연혁 {HISTORY[0].year} — {HISTORY[HISTORY.length - 1].year}</h3>
-          <ol className="history-track">
-            {HISTORY.map((h) => (
-              <li key={h.year} className="history-item">
-                <span className="history-year num">{h.year}</span>
-                <ul>
-                  {h.items.map((it) => (
-                    <li key={it}>{it}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <CompanyHistory />
       </div>
     </section>
   );

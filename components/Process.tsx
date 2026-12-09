@@ -1,68 +1,39 @@
 'use client';
 
-import Image from 'next/image';
-import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { PROCESS } from '@/lib/content';
-import { PHOTOS } from '@/lib/images';
+import { useSyncExternalStore } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { ProcessPinned } from './ProcessPinned';
+import { ProcessStack } from './ProcessStack';
 
 /**
- * 처리 과정 — 실제로 이 순서로 일어나므로 번호를 달고 왼쪽에서 오른쪽으로 흐르게 한다.
- * 위의 레일은 스크롤에 따라 채워진다. "전 과정 직영"이라는 주장을 그림으로 보여주는 장치다.
+ * 처리 과정 — 발생처 → 수거 → 계량 → 가공 → 납품. 실제로 이 순서로 일어나므로 번호를 단다.
+ *
+ * 넓은 화면에서는 짐 한 차를 따라가는 고정 스크롤판(ProcessPinned), 폰·태블릿과 "동작 줄이기"
+ * 에서는 차례로 쌓인 목록(ProcessStack)이다. 서버는 늘 쌓인 목록을 그린다 — 자바스크립트가
+ * 늦어도 내용과 최종 숫자가 다 보이고, 넓은 화면이면 그 뒤에 고정판으로 바뀐다(이 섹션은 첫
+ * 화면 아래라 바뀌는 순간이 보이지 않는다).
  */
+
+const WIDE = '(min-width: 1024px) and (min-height: 620px)';
+
+function subscribe(cb: () => void) {
+  const m = window.matchMedia(WIDE);
+  m.addEventListener('change', cb);
+  return () => m.removeEventListener('change', cb);
+}
+
 export function Process() {
-  const ref = useRef<HTMLOListElement>(null);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 60%'] });
-  const fill = useTransform(scrollYProgress, [0, 1], [reduced ? 1 : 0, 1]);
+  const wide = useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
+  const pinned = wide && reduced === false;
 
   return (
-    <section id="process" className="section on-zinc">
-      <div className="shell">
-        <header className="section-head">
-          <p className="kicker">처리 과정</p>
-          <h2 className="display">
-            발생처에서 전기로까지,
-            <br />
-            한 회사가 직접
-          </h2>
-          <p className="lede">
-            네 단계 중 어느 것도 밖에 맡기지 않습니다. 그래서 물량이 출렁여도 단가와 납기 부담을 저희가 집니다.
-          </p>
-        </header>
-
-        <ol className="steps" ref={ref}>
-          <li className="steps-rail" aria-hidden="true">
-            <motion.span className="steps-rail-fill" style={{ scaleX: fill }} />
-          </li>
-          {PROCESS.map((s) => (
-            <li key={s.no} className="step">
-              <div className="step-head">
-                <span className="step-no mono">{s.no}</span>
-                <h3 className="step-title">{s.title}</h3>
-              </div>
-              <div className="step-photo">
-                <Image
-                  src={`/images/${s.key}.webp`}
-                  alt=""
-                  fill
-                  sizes="(max-width: 860px) 100vw, 25vw"
-                  placeholder="blur"
-                  blurDataURL={PHOTOS[s.key].blurDataURL}
-                  style={{ objectFit: 'cover' }}
-                />
-              </div>
-              <p className="step-line">{s.line}</p>
-              <p className="step-desc">{s.desc}</p>
-              <ul className="step-spec mono">
-                {s.spec.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <section id="process" className={`on-zinc proc ${pinned ? 'is-pinned' : 'section is-stacked'}`}>
+      {/* 고정판은 스크롤이 길다 — 키보드로 바로 건너뛸 수 있게. */}
+      <a href="#control" className="proc-skip">
+        처리 과정 건너뛰기
+      </a>
+      {pinned ? <ProcessPinned /> : <ProcessStack />}
     </section>
   );
 }

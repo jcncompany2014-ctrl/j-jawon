@@ -27,19 +27,26 @@ export const COMPANY = {
   permitNo: '제0000호',
 } as const;
 
-/** 섹션 순서와 같다. 번호는 달지 않는다 — 목차는 순서가 의미를 갖는 목록이 아니다. */
+/**
+ * 섹션 순서와 같다. 번호는 달지 않는다 — 목차는 순서가 의미를 갖는 목록이 아니다.
+ * en 은 폰 메뉴에서 큰 한국어 옆에 붙는 작은 도면 라벨.
+ */
 export const NAV = [
-  { id: 'business', label: '사업' },
-  { id: 'process', label: '공정' },
-  { id: 'control', label: '관제' },
-  { id: 'proof', label: '허가·실적' },
-  { id: 'esg', label: 'ESG' },
-  { id: 'visit', label: '오시는 길' },
+  { id: 'business', label: '사업', en: 'BUSINESS' },
+  { id: 'process', label: '공정', en: 'PROCESS' },
+  { id: 'control', label: '관제', en: 'CONTROL' },
+  { id: 'proof', label: '허가·실적', en: 'PERMITS' },
+  { id: 'esg', label: 'ESG', en: 'ESG' },
+  { id: 'visit', label: '오시는 길', en: 'LOCATION' },
 ] as const;
 
 /**
  * 발생처에서 제강사까지 — 실제로 이 순서로 일어나므로 번호를 단다.
  * 이 사이트의 주장("중간 유통 없이 전 과정을 직접")을 가장 직접적으로 보여주는 섹션.
+ *
+ * chip 은 사진 위에 찍히는 상태 표시(그 단계가 끝났을 때 화면에 남는 기록), node 는 아래
+ * 흐름선(고철 IN → 원료 OUT)의 지점 이름이다. 02 의 무게는 계량대 사진 속 표시기 값과 같은
+ * 예시값이며, 화면에서도 "예시 계량값"으로 밝힌다.
  */
 export const PROCESS = [
   {
@@ -49,6 +56,8 @@ export const PROCESS = [
     line: '직영 차량이 발생처에서 직접 싣습니다.',
     desc: '암롤·카고·트레일러를 자체 운영해 배차를 우리가 통제합니다. 긴급 반출과 야간·주말 물량도 외부 용차 없이 대응합니다.',
     spec: ['직영 차량 30대+', '암롤 · 카고 · 트레일러'],
+    chip: '배차 확정 ✓',
+    node: '발생처',
   },
   {
     no: '02',
@@ -57,6 +66,8 @@ export const PROCESS = [
     line: '모든 차량은 전자계량대를 지납니다.',
     desc: '들어올 때 총중량, 나갈 때 공차중량을 찍어 실중량을 확정합니다. 계량 기록은 전량 보관하고, 증빙은 요청 당일 제출합니다.',
     spec: ['반입 · 반출 전량 기록', '계량표 당일 제출'],
+    chip: 'STABLE 24,380 kg',
+    node: '계량대',
   },
   {
     no: '03',
@@ -65,6 +76,8 @@ export const PROCESS = [
     line: '등급을 가르고 제강사 규격으로 자릅니다.',
     desc: '중량·경량·선반설 등 등급별로 선별한 뒤 절단·압축해 적재 효율과 투입 규격을 맞춥니다. 등급 판정 기준은 발생처와 공유합니다.',
     spec: ['등급별 선별', '절단 · 압축 라인'],
+    chip: '선별·절단 진행',
+    node: '가공장',
   },
   {
     no: '04',
@@ -73,12 +86,16 @@ export const PROCESS = [
     line: '제강사 전기로에 원료로 들어갑니다.',
     desc: '가공한 철스크랩은 제강사 전기로에서 다시 철이 됩니다. 물량이 출렁이는 구간에서도 납기를 지켜 온 것이 협력사 관계의 근거입니다.',
     spec: ['현대제철 협력사', '정기 납품'],
+    chip: '현대제철 전기로 입고 ✓',
+    node: '전기로',
   },
 ] as const;
 
 export type PhotoKey =
   | 'yard' | 'grapple' | 'processing' | 'trucks'
-  | 'weighbridge' | 'eaf' | 'nonferrous' | 'waste' | 'byproduct' | 'demolition';
+  | 'weighbridge' | 'eaf' | 'nonferrous' | 'waste' | 'byproduct' | 'demolition'
+  // 리디자인 2차에서 추가: 야드 항공 · 선반설 접사 · 현장 인력 · 전자석 크레인
+  | 'aerial' | 'turnings' | 'crew' | 'magnet';
 
 export const BUSINESS: {
   key: string;
@@ -138,14 +155,15 @@ export const BUSINESS: {
   },
 ];
 
-export const PROFILE = [
+/** 회사 개요 표제란. 값은 짧게, 덧붙일 말은 note 로 — 칸 안에서 값이 먼저 읽히게. */
+export const PROFILE: readonly { k: string; v: string; note?: string }[] = [
   { k: '설립', v: '1998년 9월 11일' },
   { k: '소재지', v: '인천광역시 서구 봉수대로 245' },
-  { k: '연평균 매출', v: '1,500억 원 이상' },
-  { k: '연 처리량', v: '약 36만 톤 (철스크랩 · 비철 · 폐기물 합산)' },
-  { k: '임직원', v: '40명 · 수거 · 계량 · 가공 · 운송 · 정산 직영' },
   { k: '주요 관계', v: '현대제철 협력사' },
-] as const;
+  { k: '연평균 매출', v: '1,500억 원 이상' },
+  { k: '연 처리량', v: '약 36만 톤', note: '철스크랩 · 비철 · 폐기물 합산' },
+  { k: '임직원', v: '40명', note: '수거 · 계량 · 가공 · 운송 · 정산 직영' },
+];
 
 export const HISTORY = [
   { year: '1998', items: ['(주)제이자원 설립, 인천에서 철스크랩 수집 시작'] },
@@ -157,14 +175,23 @@ export const HISTORY = [
   { year: '2026', items: ['고객사 자원순환·CO₂ 감축 리포트 정기 발행'] },
 ] as const;
 
-export const CERTS = [
-  { name: '폐기물 종합재활용업 허가', org: '관할 지방자치단체', status: '보유' },
-  { name: '폐기물 수집·운반업 허가', org: '관할 지방자치단체', status: '보유' },
-  { name: '지정폐기물 처리 허가', org: '한강유역환경청', status: '보유' },
-  { name: '현대제철 협력사 등록', org: '현대제철㈜', status: '등록' },
-  { name: '사업자등록 · 법인등기', org: '국세청 · 법원', status: '완비' },
-  { name: 'ISO 9001 / 14001', org: '인증기관', status: '준비중' },
-] as const;
+/**
+ * 허가·등록 표제란. no 는 증서 사본을 받으면 그대로 옮겨 적는다 — 비어 있으면 화면에
+ * "증서 사본 교체 예정"이라고 밝힌다. 번호를 지어 넣지 않는다.
+ */
+export const CERTS: readonly {
+  name: string;
+  org: string;
+  status: '보유' | '등록' | '완비' | '준비중';
+  no: string | null;
+}[] = [
+  { name: '폐기물 종합재활용업 허가', org: '관할 지방자치단체', status: '보유', no: null },
+  { name: '폐기물 수집·운반업 허가', org: '관할 지방자치단체', status: '보유', no: null },
+  { name: '지정폐기물 처리 허가', org: '한강유역환경청', status: '보유', no: null },
+  { name: '현대제철 협력사 등록', org: '현대제철㈜', status: '등록', no: null },
+  { name: '사업자등록 · 법인등기', org: '국세청 · 법원', status: '완비', no: null },
+  { name: 'ISO 9001 / 14001', org: '인증기관', status: '준비중', no: null },
+];
 
 export const RECORDS = [
   {
@@ -194,6 +221,24 @@ export const CLIENTS = [
   '협력 재활용업체',
 ] as const;
 
+/**
+ * CO₂ 환산 근거. 철스크랩 1톤을 전기로에 넣으면 철광석 기반 대비 약 1.5톤 절감.
+ * ESG 첫 수치(54만 tCO₂)는 연 처리량 36만 톤 × 1.5 로 나온 값이다 — 둘을 같이 고친다.
+ */
+export const ESG_CO2_PER_TON = 1.5;
+
+/**
+ * 자원순환 고리 — 시계 방향으로 이 순서대로 돈다. mine 은 제이자원이 직접 맡는 구간
+ * (수거·계량 → 선별·가공)이라 고리에서 진하게 그린다. 새 수치는 넣지 않는다.
+ */
+export const ESG_LOOP = [
+  { label: '제조사 공정 스크랩', mine: false },
+  { label: '제이자원 수거·계량', mine: true },
+  { label: '선별·가공', mine: true },
+  { label: '현대제철 전기로', mine: false },
+  { label: '철강재', mine: false },
+] as const;
+
 export const ESG = [
   { value: 54, unit: '만 tCO₂', label: '연간 CO₂ 감축 기여 추정', note: '철스크랩 1톤을 전기로에 넣으면 철광석 대비 약 1.5톤 절감 — 36만 톤 기준 환산' },
   { value: 36, unit: '만 톤', label: '연간 재자원화 물량', note: '매립·소각 대신 원료로 되돌린 양' },
@@ -207,13 +252,41 @@ export const CONTACT_INFO = [
   { k: '운영시간', v: COMPANY.hours },
 ] as const;
 
-export const INQUIRY_TYPES = [
-  '철스크랩 정기 반출',
-  '비철금속 매각',
-  '폐기물 처리',
-  '공장 철거·설비 매입',
-  '해외 수출',
-  '기타',
+/**
+ * 견적 문의 1단계 — 품목(여러 개 선택). type 은 API 로 보내는 문의 유형, photo 는 카드 사진.
+ * 2단계의 물량·주기 선택지도 여기서 정한다. 가격·예상 견적은 화면에서 계산하지 않는다.
+ */
+export const INQUIRY_TYPES: readonly {
+  key: string;
+  label: string;
+  en: string;
+  type: string;
+  photo: PhotoKey | null;
+  hint?: string;
+}[] = [
+  { key: 'steel', label: '철스크랩', en: 'STEEL SCRAP', type: '철스크랩 반출', photo: 'grapple' },
+  { key: 'nonferrous', label: '비철금속', en: 'NON-FERROUS', type: '비철금속 매각', photo: 'nonferrous' },
+  { key: 'waste', label: '폐기물', en: 'WASTE', type: '폐기물 처리', photo: 'waste' },
+  { key: 'demolition', label: '철거·설비', en: 'DEMOLITION', type: '공장 철거·설비 매입', photo: 'demolition' },
+  { key: 'byproduct', label: '부산물', en: 'BY-PRODUCT', type: '산업 부산물', photo: 'byproduct' },
+  { key: 'etc', label: '기타', en: 'OTHER', type: '기타', photo: null, hint: '해외 수출 · 복합 품목' },
+];
+
+/** 2단계 — 예상 물량(톤). 구간을 고르는 것이지 견적이 아니다. */
+export const INQUIRY_VOLUMES = [
+  { key: '50', label: '~50' },
+  { key: '100', label: '100' },
+  { key: '300', label: '300' },
+  { key: '500', label: '500' },
+  { key: '1000', label: '1,000+' },
+] as const;
+
+/** 2단계 — 반출 주기. 일회성을 고르면 물량은 "총 물량"으로 읽는다. */
+export const INQUIRY_CYCLES = [
+  { key: 'weekly', label: '매주' },
+  { key: 'monthly', label: '매월' },
+  { key: 'irregular', label: '발생할 때마다' },
+  { key: 'once', label: '일회성' },
 ] as const;
 
 export const ACCESS = [

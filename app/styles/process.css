@@ -1,104 +1,1074 @@
-/*  처리 과정  */
+/*  처리 과정  — 짐 한 차를 따라간다. 이야기(목록) · 현장(사진) · 기록(표시기와 계량증명서)  */
 
-.steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0 clamp(16px, 2vw, 28px);
-}
-
-.steps-rail {
-  grid-column: 1 / -1;
+.proc {
   position: relative;
-  height: 2px;
-  margin-bottom: 30px;
-  background: var(--rule-strong);
+  /* 아연판(zinc) 위에서 4.5:1 을 넘기는 흐린 글자색 */
+  --p-dim: #59636c;
+  --p-hi: #8eaaff;
+  --pp-flow-h: 100px;
+  /* 사진 아래 설명 띠(FIG · 설명 2줄 · 사양) 높이 예산 */
+  --pp-strip: 150px;
 }
 
-.steps-rail-fill {
+.proc.is-pinned {
+  padding-top: clamp(24px, 4vw, 64px);
+}
+
+/* 고정판은 스크롤이 길다 — 키보드 사용자는 포커스하면 보이는 링크로 건너뛴다 */
+.proc-skip {
   position: absolute;
-  inset: 0;
-  display: block;
-  background: var(--jblue);
-  transform-origin: left center;
+  left: max(var(--gutter), calc((100vw - var(--shell)) / 2 + var(--gutter)));
+  top: 10px;
+  z-index: 8;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
-.step {
+.proc-skip:focus {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+/* ─── 상태 칩(사진 위 HUD) — 고정판·쌓인 목록 공용 ─────────────────── */
+
+.pp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 7px 10px;
+  background: rgba(9, 13, 17, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.pp-chip i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--p-hi);
+  box-shadow: 0 0 8px var(--p-hi);
+}
+
+/* ─── 고정판 ───────────────────────────────────────────────────────── */
+
+.pp-track {
+  position: relative;
+  height: 400vh;
+}
+
+.pp-frame {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 620px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-}
-
-.step-head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.step-no {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--jblue);
-}
-
-.step-title {
-  font-size: clamp(26px, 2.2vw, 34px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-.step-photo {
-  position: relative;
-  aspect-ratio: 4 / 5;
+  padding-top: calc(var(--header-h) + clamp(14px, 3vh, 36px));
+  padding-bottom: clamp(10px, 2vh, 22px);
+  /* 흐름선 트럭(translateX)이 문서 가로 넘침을 만들지 않게 판 안에 가둔다 */
   overflow: hidden;
-  border-radius: 3px;
-  background: var(--zinc-2);
+  /* 사진 상자가 들어갈 세로 길이: 화면 - 헤더 - 위아래 여백 - 흐름선 */
+  --pp-h: calc(100vh - var(--header-h) - clamp(14px, 3vh, 36px) - clamp(10px, 2vh, 22px) - var(--pp-flow-h) - 16px);
 }
 
-.step-line {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.45;
-  margin-top: 4px;
+.pp-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 25fr) minmax(0, 52fr) minmax(0, 23fr);
+  gap: clamp(24px, 3vw, 48px);
+  align-items: start;
+  align-content: center;
+  /* 사진·기록 칸의 윗선을 제목 윗선에 맞춘다(머리표 높이만큼 내림) */
+  --pp-drop: calc(20px + clamp(12px, 2vh, 20px));
 }
 
-.step-desc {
+/* 왼쪽 — 이야기 */
+.pp-copy {
+  min-width: 0;
+}
+
+.pp-copy .pp-title {
+  margin-top: clamp(12px, 2vh, 20px);
+  font-size: clamp(32px, 3vw, 46px);
+  line-height: 1.06;
+}
+
+.pp-lede {
+  margin-top: clamp(12px, 2vh, 18px);
   font-size: 15px;
   line-height: 1.7;
   color: var(--ink-2);
 }
 
-.step-spec {
+.pp-steps {
+  margin-top: clamp(16px, 3vh, 32px);
+  border-top: 1px solid var(--rule);
+}
+
+.pp-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  padding: clamp(9px, 1.5vh, 14px) 4px clamp(9px, 1.5vh, 14px) 16px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--p-dim);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.35s var(--ease);
+}
+
+.pp-step:hover {
+  color: var(--ink-2);
+}
+
+.pp-no {
+  grid-row: 1 / 3;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pp-name {
+  font-size: clamp(20px, 1.6vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
+}
+
+.pp-line {
+  grid-column: 2;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.pp-step.is-active {
+  color: var(--ink);
+}
+
+.pp-step.is-active .pp-name {
+  font-weight: 800;
+}
+
+.pp-step.is-active .pp-no {
+  color: var(--jblue);
+  font-weight: 600;
+}
+
+.pp-step.is-active .pp-line {
+  color: var(--ink-2);
+}
+
+.pp-bar {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  background: var(--jblue);
+}
+
+/* 가운데 — 현장 */
+.pp-card {
+  position: relative;
+  width: min(100%, calc((var(--pp-h) - var(--pp-strip) - var(--pp-drop)) * 1.5));
+  justify-self: center;
+  margin-top: var(--pp-drop);
+}
+
+/* 왼쪽 가장자리의 노치 — 목록 쪽을 향한다 */
+.pp-media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--steel);
+  container-type: inline-size;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 66%, 14px calc(66% - 14px), 14px calc(34% + 14px), 0 34%);
+}
+
+.pp-layer,
+.pp-img {
+  position: absolute;
+  inset: 0;
+}
+
+.pp-hud {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+}
+
+.pp-strip {
+  min-height: var(--pp-strip);
+  padding: 14px 18px 16px;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-top: 0;
+}
+
+.pp-strip-in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.pp-strip-no {
+  color: var(--jblue);
+}
+
+.pp-strip-no em {
+  font-family: var(--sans);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--p-dim);
+}
+
+.pp-strip-spec {
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--p-dim);
+}
+
+.pp-strip-spec li {
+  padding: 2px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+
+.pp-strip-desc {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+/* 오른쪽 — 기록 */
+.pp-record {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: auto;
+  margin-top: calc(var(--pp-drop) - 30px);
+}
+
+.pp-record-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  height: 20px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p-dim);
+}
+
+.pp-record-cap .num {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+/* 아래 — 고철 IN ——— 원료 OUT */
+.pp-flow {
+  flex: none;
+  height: var(--pp-flow-h);
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 22px;
+}
+
+.pp-flow-end {
   padding-top: 14px;
-  border-top: 1px solid var(--rule);
-  font-size: 12px;
-  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
 }
 
-@media (max-width: 1180px) {
+.pp-flow-track {
+  position: relative;
+  height: 100%;
+  margin-inline: 10px;
+}
 
-  .steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 56px;
+.pp-flow-base,
+.pp-flow-run {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 23px;
+  height: 1px;
+}
+
+.pp-flow-base {
+  background: var(--rule-strong);
+}
+
+/* 지나온 구간 — 파란 점선이 흐른다(Rune). transform 만 움직인다 */
+.pp-flow-run {
+  height: 3px;
+  top: 22px;
+  overflow: hidden;
+}
+
+.pp-flow-dash {
+  position: absolute;
+  inset: 0 -24px 0 0;
+  background: repeating-linear-gradient(90deg, var(--jblue) 0 12px, transparent 12px 20px);
+  animation: pp-flow 0.9s linear infinite;
+}
+
+@keyframes pp-flow {
+  from {
+    transform: translateX(-20px);
+  }
+  to {
+    transform: translateX(0);
   }
 }
 
-@media (max-width: 640px) {
+.pp-node {
+  position: absolute;
+  top: 17px;
+  width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 
-  .steps {
-    grid-template-columns: 1fr;
+.pp-node i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--zinc);
+  border: 1.5px solid var(--rule-strong);
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.pp-node em {
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--p-dim);
+  transition: color 0.3s var(--ease);
+}
+
+.pp-node.is-on i {
+  border-color: var(--jblue);
+}
+
+.pp-node.is-here i {
+  background: var(--jblue);
+}
+
+.pp-node.is-here em {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pp-marker-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.pp-marker {
+  position: absolute;
+  left: -17px;
+  top: 0;
+  color: var(--jblue);
+  line-height: 0;
+}
+
+.pp-loop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 60px;
+  height: 28px;
+  pointer-events: none;
+}
+
+.pp-loop svg {
+  position: absolute;
+  top: 0;
+  overflow: visible;
+}
+
+.pp-loop-r {
+  left: calc(100% - 27px);
+}
+
+.pp-loop-l {
+  left: -1px;
+}
+
+.pp-loop path {
+  fill: none;
+  stroke: var(--jblue);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pp-loop-h {
+  position: absolute;
+  left: 27px;
+  right: 27px;
+  top: 26.4px;
+  height: 1.25px;
+  background: var(--jblue);
+  transform-origin: right center;
+}
+
+.pp-loop-cap {
+  position: absolute;
+  left: 50%;
+  top: 27px;
+  transform: translate(-50%, -50%);
+  padding: 0 14px;
+  background: var(--zinc);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--jblue);
+  white-space: nowrap;
+}
+
+/* 낮은 화면 — 설명 문단을 빼서 목록과 사진이 들어가게 */
+@media (max-height: 820px) {
+  .pp-lede {
+    display: none;
+  }
+}
+
+@media (max-height: 760px) {
+  .proc {
+    --pp-strip: 112px;
   }
 
-  .steps-rail {
+  .pp-strip-spec {
+    display: none;
+  }
+}
+
+/* 좁은 고정판(1024–1279) — 기록 칸을 사진 아래로 접지 않고, 사진 칸을 줄인다 */
+@media (max-width: 1279px) {
+  .pp-grid {
+    grid-template-columns: minmax(0, 27fr) minmax(0, 47fr) minmax(0, 26fr);
+    gap: 24px;
+  }
+
+  .pp-title {
+    font-size: 32px;
+  }
+
+  .pp-strip-spec {
     display: none;
   }
 
-  .step-photo {
-    aspect-ratio: 4 / 3;
+  .proc {
+    --pp-strip: 112px;
+  }
+
+  .pscale-lamps {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+}
+
+/* ─── 계량 도면(사진 → 선화, GROSS · TARE · NET) ─────────────────── */
+
+.pw,
+.pw-art,
+.pw-scan,
+.pg {
+  position: absolute;
+  inset: 0;
+}
+
+.pw {
+  z-index: 2;
+}
+
+.pw-scan {
+  pointer-events: none;
+}
+
+.pw-scan span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: var(--p-hi);
+  box-shadow: 0 0 18px 4px rgba(120, 150, 255, 0.5);
+}
+
+.pw-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pw-digits,
+.pw-ghost {
+  font-family: var(--seg);
+  font-size: 92px;
+  letter-spacing: 2px;
+}
+
+.pw-digits {
+  fill: var(--led);
+  filter: drop-shadow(0 0 10px var(--led-glow));
+}
+
+.pw-ghost {
+  fill: var(--led-off);
+}
+
+.pw-line {
+  fill: none;
+  stroke: #fff;
+  /* viewBox(2048) 단위 — 고정판 사진(약 650px)에서 1.5px 쯤. pathLength 가 맞으려면
+     non-scaling-stroke 를 쓰지 않는다(점선 길이가 화면 단위로 바뀌어 그리기가 어긋난다). */
+  stroke-width: 4.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.7));
+}
+
+.pw-dot {
+  fill: #fff;
+}
+
+.pw-ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.7;
+}
+
+.pw-label {
+  position: absolute;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 10px;
+  background: rgba(9, 13, 17, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.pw-label b {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.pw-label span {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.pw-label.is-below {
+  transform: translateX(-50%);
+}
+
+.pw-label.is-net {
+  background: var(--jblue);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.pw-label.is-net span {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+@container (max-width: 520px) {
+  .pw-line {
+    stroke-width: 7;
+  }
+
+  .pw-label span {
+    display: none;
+  }
+
+  .pw-label {
+    padding: 3px 7px;
+  }
+}
+
+/* ─── 등급 표시(가공장) ─────────────────────────────────────────── */
+
+.pg {
+  z-index: 2;
+}
+
+.pg-box {
+  position: absolute;
+  border: 1.5px solid var(--p-hi);
+  box-shadow: 0 0 0 1px rgba(5, 10, 30, 0.35), inset 0 0 0 1px rgba(5, 10, 30, 0.2);
+}
+
+.pg-box em {
+  position: absolute;
+  left: -1.5px;
+  bottom: calc(100% + 1px);
+  padding: 3px 9px;
+  background: var(--jblue);
+  color: #fff;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pg-box.is-press {
+  border-style: dashed;
+}
+
+/* 오른쪽 끝 상자는 칩을 오른쪽에 붙여 사진 밖으로 나가지 않게 */
+.pg-box.is-heavy em {
+  left: auto;
+  right: -1.5px;
+}
+
+/* ─── 계량 표시기(작은 7세그먼트) ─────────────────────────────────── */
+
+.pscale {
+  position: relative;
+  z-index: 1;
+  padding: 12px 14px 14px;
+  border-radius: 6px;
+  background: linear-gradient(#1b252e, #121a21);
+  box-shadow:
+    0 18px 40px -18px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.pscale-lamps {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  /* 꺼진 램프도 읽히게(어두운 바탕 4.5:1) */
+  color: rgba(238, 241, 243, 0.56);
+}
+
+.pscale-lamps span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.2s linear;
+}
+
+.pscale-lamps span::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.pscale-lamps .is-on {
+  color: #fff;
+}
+
+.pscale-lamps .is-on::before {
+  opacity: 1;
+  background: var(--led);
+  box-shadow: 0 0 6px var(--led-glow);
+}
+
+.pscale-lamps .is-stable {
+  margin-left: auto;
+}
+
+.pscale-window {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px 9px;
+  border-radius: 3px;
+  background: #07090b;
+  box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.pscale-digits {
+  position: relative;
+  font-family: var(--seg);
+  font-size: clamp(30px, 2.6vw, 40px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.pscale-ghost {
+  color: var(--led-off);
+}
+
+.pscale-lit {
+  position: absolute;
+  inset: 0;
+  color: var(--led);
+  text-shadow: 0 0 1px #ffb7a6, 0 0 12px var(--led-glow);
+}
+
+.pscale-unit {
+  font-size: 13px;
+  color: rgba(238, 241, 243, 0.66);
+}
+
+/* ─── 계량증명서(종이) — 표시기 아래 틈에서 나온다 ─────────────────── */
+
+.pticket {
+  position: relative;
+  margin: -3px 10px 0;
+  padding: 16px 16px 12px;
+  background: #fbfbf8;
+  color: var(--ink);
+  box-shadow:
+    0 1px 0 rgba(15, 20, 25, 0.06),
+    0 22px 40px -24px rgba(15, 20, 25, 0.45);
+  /* 위쪽은 표시기 속으로 들어가 있는 것처럼 살짝 그늘 */
+  background-image: linear-gradient(rgba(15, 20, 25, 0.1), rgba(15, 20, 25, 0) 10px);
+}
+
+/* 아래 가장자리 — 찢어 낸 종이 */
+.pticket::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 6px;
+  background:
+    linear-gradient(135deg, #fbfbf8 3px, transparent 3px) 0 0 / 8px 6px repeat-x,
+    linear-gradient(225deg, #fbfbf8 3px, transparent 3px) 0 0 / 8px 6px repeat-x;
+}
+
+.pticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pticket-head b {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.pticket-stamp {
+  padding: 1px 8px;
+  border: 1.5px solid var(--jblue);
+  border-radius: 3px;
+  color: var(--jblue);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  transform: rotate(-6deg);
+}
+
+.pticket-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(15, 20, 25, 0.3);
+  font-size: 13px;
+  color: var(--p-dim, #59636c);
+}
+
+.pticket-rows {
+  margin: 6px 0 0;
+}
+
+.pticket-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  min-height: 29px;
+}
+
+.pticket-row dt {
+  font-size: 14px;
+  color: var(--p-dim, #59636c);
+  white-space: nowrap;
+}
+
+.pticket-row dd {
+  margin: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.pticket-v {
+  display: inline-block;
+}
+
+.pticket-blank {
+  display: inline-block;
+  width: 70px;
+  border-bottom: 1px dotted rgba(15, 20, 25, 0.35);
+}
+
+.pticket-row.is-on dt {
+  color: var(--ink-2);
+}
+
+.pticket-row.is-net {
+  margin-inline: -6px;
+  padding-inline: 6px;
+}
+
+.pticket-row.is-net.is-on {
+  background: var(--jblue-soft);
+}
+
+.pticket-row.is-net dd {
+  font-weight: 700;
+  color: var(--jblue);
+}
+
+.pticket-foot {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(15, 20, 25, 0.3);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--p-dim, #59636c);
+}
+
+/* ─── 쌓인 목록(폰 · 태블릿 · 동작 줄이기) ─────────────────────────── */
+
+.ps-wrap {
+  position: relative;
+}
+
+.ps-rail {
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  bottom: 96px;
+  width: 2px;
+  background: var(--rule-strong);
+}
+
+.ps-rail span {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: var(--jblue);
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-rail span {
+    transform: none !important;
+  }
+}
+
+.ps-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(56px, 8vw, 104px);
+}
+
+.ps-step {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  padding-left: 36px;
+}
+
+.ps-dot {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--zinc);
+  border: 2px solid var(--jblue);
+}
+
+.ps-meta {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--p-dim);
+}
+
+.ps-no {
+  color: var(--jblue);
+  font-weight: 600;
+}
+
+.ps-title {
+  margin-top: 6px;
+  font-size: clamp(30px, 4.4vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.ps-line {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+}
+
+.ps-desc {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-2);
+  max-width: 52ch;
+}
+
+.ps-spec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.ps-spec li {
+  padding: 5px 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+}
+
+.ps-fig {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+}
+
+.ps-media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--steel);
+  container-type: inline-size;
+}
+
+/* 폰에서는 사진 속 표시기를 가리지 않게 칩을 사진 아래 가장자리에 붙인다 */
+.ps-chip {
+  justify-self: start;
+  margin: -18px 0 0 12px;
+  position: relative;
+  z-index: 3;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--steel);
+}
+
+.ps-record {
+  display: grid;
+  gap: 0;
+  max-width: 420px;
+}
+
+.ps-io {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 48px;
+  padding-left: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ps-io i {
+  flex: 1;
+  min-width: 48px;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--jblue) 0 10px, transparent 10px 16px);
+}
+
+.ps-io em {
+  flex-basis: 100%;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  font-style: normal;
+  color: var(--jblue);
+}
+
+@media (min-width: 720px) {
+  .ps-record {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    max-width: none;
+  }
+
+  .ps-record .pticket {
+    margin: 0;
+  }
+}
+
+/* 넓은 화면인데 동작 줄이기가 켜진 경우 — 글과 사진을 나란히. 글은 사진 옆에 머문다(sticky, 움직임 아님) */
+@media (min-width: 1024px) {
+  .ps-step {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: clamp(32px, 4vw, 64px);
+  }
+
+  .ps-text {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
   }
 }

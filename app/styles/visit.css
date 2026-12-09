@@ -1,34 +1,48 @@
 /*  오시는 길 · 채용  */
 
+.section.visit {
+  padding-block: clamp(80px, 8.4vw, 120px);
+}
+
+/* 한글 라벨은 Pretendard 로 떨어지는데 띄어쓰기는 mono 폭(0.6em)이라 벌어진다 — 좁힌다 */
+.visit .figtag {
+  word-spacing: -0.32em;
+}
+
 .visit-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  gap: clamp(32px, 5vw, 80px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px clamp(32px, 4vw, 64px);
   align-items: stretch;
 }
 
-.visit-title {
+.visit-side {
+  display: flex;
+  flex-direction: column;
+}
+
+.display.visit-title {
   margin-top: 20px;
-  font-size: clamp(34px, 3.8vw, 58px);
+  font-size: clamp(32px, 3.3vw, 50px);
 }
 
 .visit-list {
-  margin-top: 36px;
+  margin-top: 32px;
   border-top: 2px solid var(--ink);
 }
 
 .visit-list > div {
   display: grid;
-  grid-template-columns: 104px 1fr;
+  grid-template-columns: 96px 1fr;
   gap: 16px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--rule);
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule-strong);
 }
 
+/* 아연판(zinc) 위에서는 ink-3 이 대비가 모자라 한 단계 진하게 */
 .visit-list dt {
-  font-size: 12px;
-  color: var(--ink-3);
   padding-top: 3px;
+  color: var(--ink-2);
 }
 
 .visit-list dd {
@@ -43,16 +57,81 @@
   gap: 10px;
 }
 
-.visit-links .btn {
-  min-height: 50px;
-  font-size: 15px;
+/* ── 현장 도판 + 위치도 ───────────────────────────────────────────── */
+
+.visit-site {
+  position: relative;
+  margin-bottom: 52px;
 }
 
-.visit-map {
+.visit-photo {
   position: relative;
-  min-height: 480px;
-  border-radius: 3px;
-  overflow: hidden;
+  height: 100%;
+  min-height: 460px;
+  margin: 0;
+  background: var(--steel);
+}
+
+.visit-photo-in,
+.recruit-photo-in {
+  position: absolute;
+  inset: 0;
+}
+
+.visit-photo .visit-photo-in img {
+  filter: saturate(0.85) contrast(1.04);
+}
+
+/* 도판 번호판 — 사진 왼쪽 아래, 뷰파인더 모서리 안쪽 */
+.visit-plate {
+  position: absolute;
+  left: clamp(26px, 2.4vw, 34px);
+  bottom: clamp(26px, 2.4vw, 34px);
+  z-index: 3;
+  display: flex;
+  background: rgba(18, 26, 33, 0.88);
+  color: #fff;
+}
+
+.visit-plate span {
+  padding: 7px 11px 6px;
+}
+
+.visit-plate span + span {
+  border-left: 1px solid rgba(255, 255, 255, 0.26);
+}
+
+.visit-plate span:first-child {
+  background: var(--jblue);
+}
+
+/* 위치도 — 도면의 부분 상세처럼 도판 모서리에 겹쳐 아래로 걸친다 */
+.visit-map {
+  position: absolute;
+  right: clamp(16px, 2vw, 28px);
+  bottom: -52px;
+  z-index: 4;
+  width: min(40%, 360px);
+  border: 1px solid var(--ink);
+  background: var(--white);
+  box-shadow: 0 24px 48px -24px rgba(15, 20, 25, 0.45);
+}
+
+.visit-map-tag {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px 7px;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+}
+
+.visit-map-tag span + span {
+  color: var(--ink-2);
+}
+
+.visit-map-frame {
+  position: relative;
+  aspect-ratio: 5 / 4;
   background: var(--zinc-2);
 }
 
@@ -62,19 +141,27 @@
   width: 100%;
   height: 100%;
   border: 0;
-  filter: grayscale(0.85) contrast(1.04);
+  filter: grayscale(1) contrast(1.06);
 }
+
+/* ── 채용 ─────────────────────────────────────────────────────────── */
 
 .recruit {
-  margin-top: clamp(88px, 10vw, 152px);
-  padding-top: clamp(48px, 6vw, 72px);
-  border-top: 1px solid var(--rule-strong);
+  margin-top: clamp(96px, 8.4vw, 120px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  gap: clamp(32px, 5vw, 80px);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 40px clamp(32px, 4vw, 64px);
+  align-items: center;
 }
 
-.recruit-head h3 {
+.recruit-photo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  background: var(--steel);
+}
+
+.recruit-body h3 {
   margin: 18px 0 12px;
   font-size: clamp(26px, 2.4vw, 34px);
   font-weight: 800;
@@ -82,33 +169,40 @@
   line-height: 1.25;
 }
 
-.recruit-head p {
+.recruit-lede {
   font-size: 15.5px;
   line-height: 1.7;
   color: var(--ink-2);
   max-width: 40ch;
 }
 
-.recruit-head a {
+.recruit-lede a {
   color: var(--jblue);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
+.jobs {
+  margin-top: 24px;
+}
+
 .jobs li a {
   display: grid;
   grid-template-columns: 1fr auto;
-  grid-template-areas: 't type' 'm type';
+  grid-template-areas:
+    't type'
+    'm type';
   column-gap: 20px;
   row-gap: 2px;
-  padding: 18px 0;
-  border-top: 1px solid var(--rule);
+  min-height: 44px;
+  padding: 15px 0;
+  border-top: 1px solid var(--rule-strong);
   transition: padding 0.3s var(--ease-out), color 0.2s var(--ease);
 }
 
 .jobs li:last-child a {
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule-strong);
 }
 
 .jobs li a:hover {
@@ -125,16 +219,17 @@
 
 .job-m {
   grid-area: m;
-  font-size: 13.5px;
-  color: var(--ink-3);
+  font-size: 14.5px;
+  color: var(--ink-2);
 }
 
 .job-type {
   grid-area: type;
   align-self: center;
-  font-size: 12px;
   color: var(--jblue);
 }
+
+/* ── 반응형 ───────────────────────────────────────────────────────── */
 
 @media (max-width: 960px) {
 
@@ -143,8 +238,32 @@
     grid-template-columns: 1fr;
   }
 
+  .visit-site {
+    margin-bottom: 0;
+  }
+
+  .visit-photo {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
   .visit-map {
-    min-height: 360px;
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: 12px;
+    box-shadow: none;
+  }
+
+  .visit-map-frame {
+    aspect-ratio: auto;
+    height: 300px;
+  }
+
+  .recruit {
+    margin-top: clamp(72px, 12vw, 96px);
   }
 }
 
@@ -152,5 +271,14 @@
 
   .visit-list > div {
     grid-template-columns: 84px 1fr;
+  }
+
+  .visit-links .btn {
+    flex: 1 1 140px;
+  }
+
+  .visit-plate {
+    left: 22px;
+    bottom: 22px;
   }
 }

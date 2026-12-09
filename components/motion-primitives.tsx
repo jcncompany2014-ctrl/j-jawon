@@ -4,9 +4,19 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'motion/react';
 
 /**
- * 스크롤 진입 시 아래에서 밀려 올라오며 나타난다.
- * 동작 줄이기 설정이면 처음부터 제자리에 둔다.
+ * 사이트 전체가 같이 쓰는 움직임 재료. 섹션마다 따로 만들지 말고 여기서 가져다 쓴다.
+ *
+ * "동작 줄이기"는 렌더에서 갈라 처리하지 않는다. 서버는 사용자 설정을 모르니 렌더를 가르면
+ * 서버 HTML 과 클라이언트가 어긋나 하이드레이션 오류가 난다. 대신
+ *   - MotionRoot 의 <MotionConfig reducedMotion="user"> 가 transform 애니메이션을 즉시 끝내고
+ *   - globals.css 의 미디어쿼리가 가려 둔 줄·사진(clip-path, transform)을 처음부터 보이게 한다.
  */
+
+/** 감속 곡선 — 사이트 전체가 이 두 개만 쓴다. */
+export const EASE = [0.22, 0.61, 0.36, 1] as const;
+export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+
+/** 스크롤 진입 시 아래에서 밀려 올라오며 나타난다. */
 export function Reveal({
   children,
   delay = 0,
@@ -20,42 +30,160 @@ export function Reveal({
   className?: string;
   style?: React.CSSProperties;
 }) {
-  const reduced = useReducedMotion();
   const MotionTag = motion[Tag] as typeof motion.div;
 
   return (
     <MotionTag
       className={className}
       style={style}
-      initial={reduced ? false : { opacity: 0, y: 22 }}
+      initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15, margin: '0px 0px -6% 0px' }}
-      transition={{ duration: 0.62, delay, ease: [0.22, 0.61, 0.36, 1] }}
+      transition={{ duration: 0.62, delay, ease: EASE }}
     >
       {children}
     </MotionTag>
   );
 }
 
-/** 화면에 들어오면 0에서 목표값까지 올라가는 숫자. 천단위 구분 포함. */
-export function Counter({ to, duration = 1.5 }: { to: number; duration?: number }) {
+/**
+ * 제목을 줄 단위로 마스크 안에서 밀어 올린다. 줄은 호출하는 쪽이 정한다(lines 배열) —
+ * 한국어는 자동 줄바꿈 위치가 화면마다 달라서 글자 단위 분할보다 줄 지정이 안전하다.
+ *
+ * 관찰 대상은 반드시 클리핑되지 않는 바깥 요소다. 안쪽 줄은 마스크 밖으로 밀려 있어서
+ * 거기에 관찰을 걸면 "화면 밖"으로만 판정돼 영원히 안 나타난다(1차에서 실제로 겪은 버그).
+ */
+export function RevealText({
+  lines,
+  as: Tag = 'span',
+  className,
+  delay = 0,
+  stagger = 0.08,
+  immediate = false,
+}: {
+  lines: React.ReactNode[];
+  as?: 'span' | 'h1' | 'h2' | 'h3' | 'p';
+  className?: string;
+  delay?: number;
+  stagger?: number;
+  /**
+   * 화면 진입을 기다리지 않고 첫 페인트에서 바로 재생(히어로). JS 가 아니라 CSS 키프레임으로 돈다 —
+   * 느린 폰에서 하이드레이션(수 초)을 기다리는 동안 첫 화면 제목이 비어 있지 않게.
+   */
+  immediate?: boolean;
+}) {
+  if (immediate) {
+    return (
+      <Tag className={className}>
+        {lines.map((l, i) => (
+          <span key={i} className="rt-line">
+            <span className="rt-inner rt-css" style={{ '--d': `${(delay + i * stagger).toFixed(2)}s` } as React.CSSProperties}>
+              {l}
+            </span>
+          </span>
+        ))}
+      </Tag>
+    );
+  }
+
+  const MotionTag = motion[Tag] as typeof motion.span;
+
+  const trigger = { initial: 'hidden', whileInView: 'show', viewport: { once: true, amount: 0.3 } };
+
+  return (
+    <MotionTag className={className} {...trigger}>
+      {lines.map((l, i) => (
+        <span key={i} className="rt-line">
+          <motion.span
+            className="rt-inner"
+            variants={{ hidden: { y: '108%' }, show: { y: '0%' } }}
+            transition={{ duration: 0.9, delay: delay + i * stagger, ease: EASE_OUT }}
+          >
+            {l}
+          </motion.span>
+        </span>
+      ))}
+    </MotionTag>
+  );
+}
+
+/**
+ * 사진을 아래에서 위로 걷어 올리며 보여주고, 걷히는 동안 살짝 커졌다 제자리로 온다.
+ * className 으로 받는 바깥 요소가 크기와 position(relative 또는 absolute)을 정해야 한다 —
+ * 안쪽 사진 층은 그 안에 absolute 로 깔린다.
+ */
+export function RevealImage({
+  children,
+  className,
+  delay = 0,
+  from = 'bottom',
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  from?: 'bottom' | 'left';
+}) {
+  // 관찰은 잘리지 않는 바깥 요소에서 한다. 처음부터 clip-path 로 다 잘린 요소를 관찰하면
+  // 보이는 면적이 0이라 "화면 밖"으로만 판정돼 사진이 영영 안 나타난다(RevealText 와 같은 함정).
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.2 });
+  const shown = inView;
+  const hidden = from === 'left' ? 'inset(0 100% 0 0)' : 'inset(100% 0 0 0)';
+  return (
+    <div ref={ref} className={className}>
+      <motion.div
+        className="ri-clip"
+        style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}
+        initial={{ clipPath: hidden }}
+        animate={{ clipPath: shown ? 'inset(0 0 0 0)' : hidden }}
+        transition={{ duration: 1.1, delay, ease: EASE_OUT }}
+      >
+        <motion.div
+          className="ri-scale"
+          style={{ position: 'absolute', inset: 0 }}
+          initial={{ scale: 1.12 }}
+          animate={{ scale: shown ? 1 : 1.12 }}
+          transition={{ duration: 1.6, delay, ease: EASE_OUT }}
+        >
+          {children}
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * 화면에 들어오면 0에서 목표값까지 올라가는 숫자. 천단위 구분 포함.
+ * 서버 HTML 에는 최종값이 들어간다 — 자바스크립트가 늦거나 꺼져도 "0" 이 보이지 않게.
+ */
+export function Counter({
+  to,
+  duration = 1.5,
+  decimals = 0,
+}: {
+  to: number;
+  duration?: number;
+  decimals?: number;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const reduced = useReducedMotion();
-  const [display, setDisplay] = useState(() => (reduced ? to : 0));
+  const [display, setDisplay] = useState(to);
+
+  // 움직임이 허용되면 마운트 직후 0으로 장전한다(아직 화면 밖이라 보이지 않는다).
+  useEffect(() => {
+    if (reduced === false) setDisplay(0);
+  }, [reduced]);
 
   useEffect(() => {
-    if (!inView || reduced) {
-      if (reduced) setDisplay(to);
-      return;
-    }
+    if (!inView || reduced !== false) return;
     let raf = 0;
     const start = performance.now();
     const tick = (now: number) => {
       const t = Math.min((now - start) / (duration * 1000), 1);
       // easeOutExpo — 빠르게 붙고 부드럽게 멈춘다.
       const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-      setDisplay(Math.round(to * eased));
+      setDisplay(to * eased);
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -64,7 +192,7 @@ export function Counter({ to, duration = 1.5 }: { to: number; duration?: number 
 
   return (
     <span ref={ref} className="num">
-      {display.toLocaleString('ko-KR')}
+      {display.toLocaleString('ko-KR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
     </span>
   );
 }

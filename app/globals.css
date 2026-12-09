@@ -294,6 +294,100 @@ ol {
   cursor: progress;
 }
 
+/* ─── 도면 어휘 — 계기(히어로)를 뺀 나머지는 정밀한 기록지처럼 읽힌다 ─────────
+ * 쓰는 곳에서 조금씩만. 모든 칸에 십자를 박으면 장식이 되고 기록이 아니게 된다. */
+
+/* 모서리 십자 표시(좌상·우하). position 이 없는 요소에는 relative 를 준다. */
+.xmarks {
+  position: relative;
+}
+
+.xmarks::before,
+.xmarks::after {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  opacity: 0.5;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+
+.xmarks::before {
+  top: -6px;
+  left: -6px;
+}
+
+.xmarks::after {
+  right: -6px;
+  bottom: -6px;
+}
+
+/* 사진 위 뷰파인더 모서리. 사진을 감싼 요소(position 있는)에 준다. */
+.vf::after {
+  content: '';
+  position: absolute;
+  inset: clamp(10px, 1.2vw, 16px);
+  z-index: 2;
+  pointer-events: none;
+  --vf-c: rgba(255, 255, 255, 0.82);
+  --vf-l: 14px;
+  --vf-w: 1.5px;
+  background:
+    linear-gradient(var(--vf-c), var(--vf-c)) top left / var(--vf-l) var(--vf-w) no-repeat,
+    linear-gradient(var(--vf-c), var(--vf-c)) top left / var(--vf-w) var(--vf-l) no-repeat,
+    linear-gradient(var(--vf-c), var(--vf-c)) top right / var(--vf-l) var(--vf-w) no-repeat,
+    linear-gradient(var(--vf-c), var(--vf-c)) top right / var(--vf-w) var(--vf-l) no-repeat,
+    linear-gradient(var(--vf-c), var(--vf-c)) bottom left / var(--vf-l) var(--vf-w) no-repeat,
+    linear-gradient(var(--vf-c), var(--vf-c)) bottom left / var(--vf-w) var(--vf-l) no-repeat,
+    linear-gradient(var(--vf-c), var(--vf-c)) bottom right / var(--vf-l) var(--vf-w) no-repeat,
+    linear-gradient(var(--vf-c), var(--vf-c)) bottom right / var(--vf-w) var(--vf-l) no-repeat;
+}
+
+/* 도판 번호·좌표 같은 기록용 작은 라벨. 13px 아래로 내리지 않는다(가독성). */
+.figtag {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ─── 관성 스크롤(Lenis) ─────────────────────────────────────────── */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ─── 줄 단위 제목 등장(RevealText) ──────────────────────────────── */
+
+.rt-line {
+  display: block;
+  overflow: hidden;
+  /* 받침·괄호가 마스크에 잘리지 않게 아래로 여유를 둔다 */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.rt-inner {
+  display: block;
+}
+
 /* ─── 접근성 ───────────────────────────────────────────────────────── */
 
 :where(a, button, input, textarea, select, summary):focus-visible {
@@ -337,6 +431,16 @@ ol {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* 움직임 재료(motion-primitives)가 가려 둔 것을 처음부터 보이게. 인라인 스타일을 이긴다. */
+  .rt-inner,
+  .ri-scale {
+    transform: none !important;
+  }
+
+  .ri-clip {
+    clip-path: none !important;
   }
 
   *,

@@ -1,48 +1,81 @@
 import { COMPANY, NAV } from '@/lib/content';
+import { FooterLine } from './FooterLine';
 
+/**
+ * 닫는 장면. 큰 문장 하나("고철을 원료로 되돌립니다.")가 글자씩 솟고, 그 아래로 전화·주소를
+ * 버튼 뒤에 숨기지 않고 그대로 적는다. 그다음 칸을 그은 정보 표 — 연락처, 사업자 정보, 바로가기.
+ * 의미 없는 거대 워드마크는 두지 않는다.
+ */
 export function Footer() {
   const tel = COMPANY.tel.replace(/-/g, '');
   return (
     <footer className="ftr on-steel">
-      <div className="shell ftr-top">
-        <div className="ftr-brand">
-          <p className="ftr-name">
-            <span className="hdr-logo" aria-hidden="true">J</span>
-            {COMPANY.nameKo}
+      <div className="shell">
+        <div className="ftr-close">
+          <p className="figtag ftr-close-tag">
+            {COMPANY.nameKo} · since {COMPANY.foundedYear}
           </p>
-          <p className="ftr-tag">고철을 원료로 되돌립니다.</p>
-          <a href="#inquiry" className="btn btn-white">
-            <span>견적 문의</span>
-            <span className="arrow" aria-hidden="true">→</span>
-          </a>
+          <FooterLine className="ftr-line" text="고철을 원료로 되돌립니다." />
+
+          <div className="ftr-reach">
+            <a href={`tel:${tel}`} className="ftr-tel num">
+              <span className="figtag">대표전화</span>
+              {COMPANY.tel}
+            </a>
+            <p className="ftr-addr">
+              <span className="figtag">주소</span>
+              {COMPANY.address}
+            </p>
+            <a href="#inquiry" className="btn btn-white ftr-cta">
+              <span>견적 문의</span>
+              <span className="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
 
-        <nav className="ftr-col" aria-label="바로가기">
-          <p className="ftr-h mono">바로가기</p>
-          {NAV.map((n) => (
-            <a key={n.id} href={`#${n.id}`}>{n.label}</a>
-          ))}
-          <a href="#recruit">채용</a>
-        </nav>
+        <div className="ftr-grid">
+          <div className="ftr-cell">
+            <p className="ftr-h figtag">연락처</p>
+            <a href={`tel:${tel}`} className="num">
+              T. {COMPANY.tel}
+            </a>
+            <a href={`mailto:${COMPANY.salesEmail}`}>{COMPANY.salesEmail}</a>
+            <a href={`mailto:${COMPANY.recruitEmail}`}>{COMPANY.recruitEmail}</a>
+            <span>{COMPANY.hours}</span>
+          </div>
 
-        <div className="ftr-col">
-          <p className="ftr-h mono">연락처</p>
-          <a href={`tel:${tel}`} className="num">T. {COMPANY.tel}</a>
-          <a href={`mailto:${COMPANY.salesEmail}`}>{COMPANY.salesEmail}</a>
-          <span>{COMPANY.address}</span>
+          <div className="ftr-cell">
+            <p className="ftr-h figtag">사업자 정보</p>
+            <span>{COMPANY.nameKo}</span>
+            <span>설립 {COMPANY.founded}</span>
+            <span>사업자등록 {COMPANY.bizNo}</span>
+            <span>폐기물처리업 허가 {COMPANY.permitNo}</span>
+          </div>
+
+          <nav className="ftr-cell ftr-nav" aria-label="바로가기">
+            <p className="ftr-h figtag">바로가기</p>
+            <ul>
+              {NAV.map((n) => (
+                <li key={n.id}>
+                  <a href={`#${n.id}`}>{n.label}</a>
+                </li>
+              ))}
+              <li>
+                <a href="#inquiry">견적 문의</a>
+              </li>
+              <li>
+                <a href="#recruit">채용</a>
+              </li>
+            </ul>
+          </nav>
         </div>
 
-        <div className="ftr-col">
-          <p className="ftr-h mono">사업자 정보</p>
-          <span>설립 {COMPANY.founded}</span>
-          <span>사업자등록 {COMPANY.bizNo}</span>
-          <span>폐기물처리업 허가 {COMPANY.permitNo}</span>
+        <div className="ftr-base">
+          <span className="figtag">
+            © {new Date().getFullYear()} {COMPANY.legalEn}
+          </span>
+          <span className="figtag">STEEL SCRAP · NON-FERROUS · WASTE · LOGISTICS</span>
         </div>
-      </div>
-
-      <div className="shell ftr-base mono">
-        <span>© {new Date().getFullYear()} {COMPANY.legalEn}</span>
-        <span>STEEL SCRAP · NON-FERROUS · WASTE · LOGISTICS</span>
       </div>
     </footer>
   );

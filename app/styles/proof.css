@@ -1,7 +1,22 @@
-/*  허가 · 실적  */
+/*  허가 · 실적 — 도면 시트. 1px 칸, 칸마다 라벨, 바깥 모서리에만 십자.  */
 
 .on-paper {
   background: var(--paper);
+}
+
+.section.proof {
+  --pf-rule: rgba(15, 20, 25, 0.16);
+  --pf-ink-rule: rgba(15, 20, 25, 0.82);
+  padding-block: clamp(80px, 8.4vw, 120px);
+}
+
+/* 한글 라벨은 Pretendard 로 떨어지는데 띄어쓰기는 mono 폭(0.6em)이라 벌어진다 — 좁힌다 */
+.proof .figtag {
+  word-spacing: -0.32em;
+}
+
+.proof .section-head {
+  margin-bottom: clamp(44px, 5vw, 72px);
 }
 
 .proof-lede {
@@ -12,155 +27,478 @@
   gap: 22px;
 }
 
-.proof-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(40px, 6vw, 96px);
-}
+/* ── 시트: 왼쪽 라벨 칸 + 오른쪽 내용 ─────────────────────────────── */
 
-.proof-sub {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: var(--ink-3);
-  margin-bottom: 16px;
-}
-
-.proof-sub span {
-  margin-left: 10px;
-  color: var(--ink-4);
-  letter-spacing: 0.02em;
-}
-
-.cert {
+.sheet {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding: 18px 0;
-  border-top: 1px solid var(--rule);
+  flex-direction: column;
+  gap: clamp(44px, 4.4vw, 64px);
 }
 
-.cert:first-child {
+.sheet-band {
+  display: grid;
+  grid-template-columns: minmax(168px, 220px) minmax(0, 1fr);
+  gap: 20px clamp(24px, 3vw, 48px);
+  align-items: start;
+}
+
+.sheet-label {
+  padding-top: 12px;
   border-top: 2px solid var(--ink);
 }
 
-.cert:last-child {
-  border-bottom: 1px solid var(--rule);
+.sheet-label h3 {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-.cert-name b {
-  display: block;
+.sheet-label p {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* ── 표제란 ───────────────────────────────────────────────────────── */
+
+.tb {
+  border: 1px solid var(--pf-ink-rule);
+  background: var(--white);
+  color: var(--ink);
+}
+
+/* 바깥 모서리 십자는 선보다 진하게 — 시트의 기준점 */
+.tb.xmarks::before,
+.tb.xmarks::after {
+  opacity: 0.9;
+  width: 15px;
+  height: 15px;
+  z-index: 1;
+}
+
+.tb.xmarks::before {
+  top: -8px;
+  left: -8px;
+}
+
+.tb.xmarks::after {
+  right: -8px;
+  bottom: -8px;
+}
+
+.tb-cols,
+.tb-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) 112px minmax(0, 1fr);
+}
+
+.tb-cols {
+  border-bottom: 1px solid var(--pf-ink-rule);
+  background: var(--paper);
+  color: var(--ink-3);
+}
+
+.tb-cols span {
+  padding: 11px 18px;
+  border-left: 1px solid var(--pf-rule);
+}
+
+.tb-cols span:first-child {
+  border-left: 0;
+}
+
+.tb-row {
+  position: relative;
+  border-top: 1px solid var(--pf-rule);
+}
+
+.tb-row:first-child {
+  border-top: 0;
+}
+
+.tb-row > span {
+  display: flex;
+  align-items: center;
+  min-height: 62px;
+  padding: 12px 18px;
+  border-left: 1px solid var(--pf-rule);
+}
+
+.tb-row > span:first-child {
+  border-left: 0;
+}
+
+.tb-name {
   font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  line-height: 1.4;
 }
 
-.cert-name span {
-  font-size: 13.5px;
-  color: var(--ink-3);
+.tb-org {
+  font-size: 15px;
+  color: var(--ink-2);
 }
 
-.cert-status {
-  flex-shrink: 0;
-  padding: 5px 11px;
-  border-radius: 2px;
+/* 칸 라벨 — 넓은 화면에서는 머리줄이 대신하므로 화면 낭독기에만 */
+.tb-k {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 상태 도장 — 보유는 꽉 찬 먹, 준비중은 점선 빈 칸 */
+.tb-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px 5px 9px;
   background: var(--ink);
   color: var(--paper);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
+  line-height: 1.3;
 }
 
-.cert-status.is-pending {
-  background: transparent;
+.tb-status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+}
+
+.tb-no {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
   color: var(--ink-3);
-  box-shadow: inset 0 0 0 1px var(--rule-strong);
 }
 
-.proof-foot {
-  margin-top: 14px;
-  font-size: 11.5px;
-  color: var(--ink-4);
+/* 준비중 줄 — 빗금(아직 없는 것을 도면에서 그리는 방식) + 흐린 글자 */
+.tb-row.is-pending {
+  background: repeating-linear-gradient(-45deg, transparent 0 7px, rgba(15, 20, 25, 0.06) 7px 8px);
 }
+
+.tb-row.is-pending .tb-name {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.tb-row.is-pending .tb-org {
+  color: var(--ink-3);
+}
+
+.tb-row.is-pending .tb-status {
+  background: var(--white);
+  color: var(--ink-2);
+  outline: 1px dashed var(--ink-3);
+  outline-offset: -1px;
+}
+
+.tb-row.is-pending .tb-status::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+/* 범례 — 도면 하단 */
+.tb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  padding: 13px 18px;
+  border-top: 1px solid var(--pf-ink-rule);
+  background: var(--paper);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.tb-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sw {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.sw-held {
+  background: var(--ink);
+}
+
+.sw-pending {
+  outline: 1px dashed var(--ink-3);
+  outline-offset: -1px;
+  background: repeating-linear-gradient(-45deg, transparent 0 2px, rgba(15, 20, 25, 0.4) 2px 3px);
+}
+
+.tb-legend-note {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* ── 해 온 일 — 세 칸 기록 ────────────────────────────────────────── */
 
 .records {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--pf-ink-rule);
+  border-bottom: 1px solid var(--pf-rule);
 }
 
 .record {
-  padding: clamp(20px, 2vw, 28px);
-  border-radius: 3px;
-  background: var(--white);
-  box-shadow: inset 3px 0 0 var(--jblue);
+  padding: 22px clamp(18px, 2vw, 28px) 26px;
+  border-left: 1px solid var(--pf-rule);
+}
+
+.record:first-child {
+  border-left: 0;
+  padding-left: 0;
 }
 
 .record-tag {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
   color: var(--jblue);
 }
 
 .record h4 {
-  margin: 6px 0 8px;
+  margin: 10px 0 8px;
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.025em;
+  line-height: 1.4;
 }
 
-.record p {
+.record-desc {
   font-size: 15px;
   line-height: 1.7;
   color: var(--ink-2);
 }
 
-.clients {
-  margin-top: clamp(64px, 8vw, 112px);
+/* ── 거래처 — 십자 격자 로고 벽(Terminal) ─────────────────────────── */
+
+.logo-wall {
+  position: relative;
+  --lw-plus: rgba(15, 20, 25, 0.55);
 }
 
-.clients-grid {
+.logo-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  border-top: 1px solid var(--pf-rule);
+  border-left: 1px solid var(--pf-rule);
 }
 
-.clients-grid li {
+.logo-grid li {
+  position: relative;
   display: grid;
   place-items: center;
-  min-height: 92px;
-  padding: 12px;
-  border-radius: 3px;
-  background: var(--white);
+  min-height: 112px;
+  padding: 16px 14px;
+  border-right: 1px solid var(--pf-rule);
+  border-bottom: 1px solid var(--pf-rule);
   text-align: center;
+}
+
+.logo-grid li span {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--ink-3);
+  line-height: 1.45;
+  color: var(--ink-2);
 }
+
+/* 칸이 만나는 곳마다 "+" — 각 칸의 왼쪽 위와 오른쪽 아래, 남는 두 모서리는 바깥 상자가 */
+.logo-grid li::before,
+.logo-grid li::after,
+.logo-wall::before,
+.logo-wall::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--lw-plus), var(--lw-plus)) center / 1px 100% no-repeat,
+    linear-gradient(var(--lw-plus), var(--lw-plus)) center / 100% 1px no-repeat;
+}
+
+.logo-grid li::before {
+  top: -7px;
+  left: -7px;
+}
+
+.logo-grid li::after {
+  right: -7px;
+  bottom: -7px;
+}
+
+.logo-wall::before {
+  top: -6px;
+  right: -6px;
+}
+
+.logo-wall::after {
+  bottom: -6px;
+  left: -6px;
+}
+
+/* ── 반응형 ───────────────────────────────────────────────────────── */
 
 @media (max-width: 1180px) {
 
-  .clients-grid {
+  .logo-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tb-legend-note {
+    margin-left: 0;
+    flex-basis: 100%;
   }
 }
 
 @media (max-width: 960px) {
 
-  .proof-grid {
+  .proof-lede {
+    justify-self: start;
+  }
+
+  .sheet-band {
     grid-template-columns: 1fr;
   }
 
-  .proof-lede {
-    justify-self: start;
+  .sheet-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .sheet-label p {
+    margin-top: 0;
+    font-size: 14px;
+  }
+
+  .records {
+    grid-template-columns: 1fr;
+  }
+
+  .record,
+  .record:first-child {
+    padding: 20px 0 22px;
+    border-left: 0;
+    border-top: 1px solid var(--pf-rule);
+  }
+
+  .record:first-child {
+    border-top: 0;
+  }
+}
+
+/* 폰 — 표제란 한 줄을 작은 기록 카드로. 칸 라벨을 보이게 한다. */
+@media (max-width: 720px) {
+
+  .tb-cols {
+    display: none;
+  }
+
+  .tb-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name status'
+      'org org'
+      'no no';
+    padding: 16px 16px 14px;
+    row-gap: 8px;
+  }
+
+  .tb-row > span {
+    min-height: 0;
+    padding: 0;
+    border-left: 0;
+  }
+
+  .tb-name {
+    grid-area: name;
+    font-size: 16px;
+  }
+
+  .tb-row > span:nth-child(2) {
+    grid-area: org;
+  }
+
+  .tb-row > span:nth-child(3) {
+    grid-area: status;
+    align-self: start;
+  }
+
+  .tb-row > span:nth-child(4) {
+    grid-area: no;
+  }
+
+  .tb-row > span:nth-child(2),
+  .tb-row > span:nth-child(4) {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .tb-k {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    color: var(--ink-3);
+  }
+
+  /* 상태 칸 라벨은 도장 자체가 말해 준다 */
+  .tb-row > span:nth-child(3) .tb-k {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tb-org {
+    font-size: 14.5px;
+  }
+
+  .tb-status {
+    font-size: 13px;
+    padding: 4px 9px 4px 8px;
+  }
+
+  .tb-legend {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px;
   }
 }
 
 @media (max-width: 640px) {
 
-  .clients-grid {
+  .logo-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .logo-grid li {
+    min-height: 92px;
+  }
+
+  .logo-grid li span {
+    font-size: 14.5px;
   }
 }

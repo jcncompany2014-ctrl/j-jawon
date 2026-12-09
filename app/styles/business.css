@@ -1,9 +1,9 @@
-/*  사업  */
+/*  사업 — 도판 여섯 장  */
 
 .biz-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: clamp(270px, 24vw, 370px);
+  grid-auto-rows: clamp(290px, 24vw, 370px);
   gap: 12px;
 }
 
@@ -12,9 +12,10 @@
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--steel);
   color: #fff;
+  /* 사진·그늘은 음수 z — 카드 밖으로 새지 않게 쌓임 맥락을 가둔다 */
   isolation: isolate;
 }
 
@@ -23,86 +24,178 @@
   grid-row: span 2;
 }
 
-.biz-photo {
+/* ─── 사진: 걷히며 등장 + 카드 안 시차 ─────────────────────────── */
+
+.biz-media {
   position: absolute;
   inset: 0;
   z-index: -2;
-  transition: transform 1s var(--ease-out);
 }
 
-.biz:hover .biz-photo {
-  transform: scale(1.045);
+.biz-par {
+  position: absolute;
+  /* 시차로 ±4.5% 움직여도 가장자리가 비지 않게 위아래로 넉넉히 */
+  inset: -6% 0;
+  container-type: size;
+}
+
+.biz-img {
+  transition: transform 1.4s var(--ease-out);
+}
+
+.biz:hover .biz-img,
+.biz:focus-within .biz-img {
+  transform: scale(1.035);
 }
 
 .biz-shade {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(9, 13, 17, 0) 30%, rgba(9, 13, 17, 0.55) 62%, rgba(9, 13, 17, 0.92) 100%);
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(9, 13, 17, 0.34) 0%, rgba(9, 13, 17, 0) 24%),
+    linear-gradient(180deg, rgba(9, 13, 17, 0) 36%, rgba(9, 13, 17, 0.58) 64%, rgba(9, 13, 17, 0.94) 100%);
 }
+
+/* ─── 뷰파인더 모서리 — 호버·포커스에 바깥에서 조여 든다 ─────────── */
+
+.biz.vf::after {
+  inset: 4px;
+  opacity: 0;
+  transition:
+    opacity 0.35s var(--ease),
+    inset 0.7s var(--ease-out);
+}
+
+.biz:hover::after,
+.biz:focus-within::after {
+  inset: clamp(10px, 1.2vw, 16px);
+  opacity: 1;
+}
+
+/* ─── 도판 번호 · 문의 표시 ─────────────────────────────────────── */
+
+.biz-plate {
+  position: absolute;
+  top: clamp(22px, 2vw, 28px);
+  left: clamp(22px, 2vw, 28px);
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.biz-plate > span {
+  padding: 5px 9px 4px;
+  line-height: 1.25;
+  color: #fff;
+  background: rgba(15, 20, 25, 0.78);
+}
+
+.biz-plate-note {
+  display: none;
+}
+
+.biz-cta {
+  position: absolute;
+  top: clamp(22px, 2vw, 28px);
+  right: clamp(22px, 2vw, 28px);
+  z-index: 1;
+  padding: 5px 9px 4px;
+  line-height: 1.25;
+  color: var(--steel);
+  background: #fff;
+  pointer-events: none;
+}
+
+.biz-cta-arrow {
+  display: inline-block;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.biz:hover .biz-cta-arrow {
+  transform: translateX(3px);
+}
+
+/* ─── 글 ────────────────────────────────────────────────────────── */
 
 .biz-body {
   width: 100%;
-  padding: clamp(20px, 2.2vw, 32px);
+  padding: clamp(22px, 2.2vw, 32px);
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.biz-en {
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  color: rgba(255, 255, 255, 0.62);
-}
-
 .biz-title {
-  font-size: clamp(21px, 1.8vw, 26px);
+  font-size: clamp(22px, 1.8vw, 26px);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.25;
 }
 
 .biz-steel .biz-title {
-  font-size: clamp(28px, 3vw, 44px);
+  font-size: clamp(30px, 3vw, 46px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+
+/* 제목 링크를 카드 전체로 늘린다 — 카드 어디를 눌러도 문의로 */
+.biz-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.biz-link:focus-visible {
+  outline: none;
+}
+
+.biz:has(.biz-link:focus-visible) {
+  outline: 2px solid var(--jblue);
+  outline-offset: 3px;
 }
 
 .biz-desc {
+  max-width: 46ch;
   font-size: 15px;
   line-height: 1.65;
-  color: rgba(255, 255, 255, 0.8);
-  max-width: 44ch;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.biz-steel .biz-desc,
-.biz-text .biz-desc {
-  -webkit-line-clamp: unset;
-  display: block;
-}
-
-.biz-steel .biz-desc {
-  font-size: 16.5px;
-}
-
-.biz-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 11.5px;
-}
-
-.biz-tags li {
-  padding: 4px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  border-radius: 2px;
   color: rgba(255, 255, 255, 0.86);
 }
 
-/* 사진 없는 카드 — 숫자 하나로 */
+.biz-steel .biz-desc {
+  max-width: 40em;
+  font-size: 16.5px;
+}
+
+/* 태그 — 마우스가 있는 기기에서는 호버·포커스에 펼쳐지고, 터치 기기에서는 늘 보인다 */
+.biz-more {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.biz .biz-tags {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.biz-tags li {
+  padding: 4px 9px 3px;
+  line-height: 1.3;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #fff;
+}
+
+/* ─── 운송 — 사진 없이 숫자 하나 ───────────────────────────────── */
+
 .biz-text {
   flex-direction: column;
   justify-content: space-between;
@@ -111,20 +204,252 @@
 }
 
 .biz-figure {
-  padding: clamp(20px, 2.2vw, 32px) clamp(20px, 2.2vw, 32px) 0;
-  font-size: clamp(72px, 7.4vw, 120px);
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.9;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: clamp(62px, 4.6vw, 70px) clamp(22px, 2.2vw, 32px) 0;
 }
 
-.biz-figure span {
-  font-size: 0.3em;
+.biz-figure-num {
+  font-size: clamp(72px, 6.2vw, 96px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 0.86;
+}
+
+.biz-figure-num span {
+  margin-left: 6px;
+  font-size: 0.32em;
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin-left: 6px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--on-steel-2);
 }
+
+/* 1눈금 = 1대. 호버에 왼쪽부터 차례로 밝아진다. */
+.biz-fleet {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+  margin-bottom: 6px;
+}
+
+.biz-fleet i {
+  width: 2px;
+  height: 10px;
+  background: rgba(238, 241, 243, 0.42);
+  transition: background 0.3s var(--ease) calc(var(--i) * 16ms);
+}
+
+.biz-fleet i:nth-child(5n) {
+  height: 16px;
+}
+
+.biz-fleet b {
+  margin-left: 6px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--on-steel-2);
+}
+
+.biz-text:hover .biz-fleet i,
+.biz-text:focus-within .biz-fleet i {
+  background: #fff;
+}
+
+/* ─── 철스크랩 도판 위 등급 윤곽(장식, 넓은 화면 + 마우스) ─────────── */
+
+.biz-grades {
+  display: none;
+}
+
+.biz-grade {
+  position: absolute;
+  /* 지시선 길이(원본 사진 픽셀) */
+  --lead: 80;
+}
+
+.biz-grade-right {
+  --lead: 170;
+}
+
+.biz-grade-box {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* 밝은 하늘 위에서도, 어두운 고철 위에서도 선이 읽히게 — 흰 선 + 짙은 테두리 그림자 */
+  filter: drop-shadow(0 0 0.75px rgba(9, 13, 17, 0.95)) drop-shadow(0 0 3px rgba(9, 13, 17, 0.35));
+}
+
+/* 상자 네 모서리의 굵은 꺾쇠 — 선이 다 그려진 뒤 맺힌다 */
+.biz-grade::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  --c: #fff;
+  --l: 14px;
+  --w: 3px;
+  filter: drop-shadow(0 0 0.75px rgba(9, 13, 17, 0.95));
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l) no-repeat;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease) calc(0.6s + var(--i) * 0.14s);
+}
+
+.biz-grade-box rect {
+  fill: rgba(255, 255, 255, 0);
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    stroke-dashoffset 0.9s var(--ease-out) calc(var(--i) * 0.14s),
+    fill 0.5s var(--ease) calc(0.4s + var(--i) * 0.14s);
+}
+
+.biz-grade-lead {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 1.5px;
+  box-shadow: 0 0 0 0.75px rgba(9, 13, 17, 0.5);
+  height: calc(var(--lead) * var(--s));
+  margin-left: -0.75px;
+  background: #fff;
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  transition: transform 0.45s var(--ease-out) calc(0.45s + var(--i) * 0.14s);
+}
+
+.biz-grade-right .biz-grade-lead {
+  left: 100%;
+}
+
+.biz .biz-grade-label {
+  position: absolute;
+  left: -0.5px;
+  bottom: calc(100% + var(--lead) * var(--s));
+  display: inline-flex;
+  gap: 8px;
+  padding: 5px 9px 4px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-transform: none;
+  color: #fff;
+  background: rgba(15, 20, 25, 0.84);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.4s var(--ease) calc(0.75s + var(--i) * 0.14s),
+    transform 0.6s var(--ease-out) calc(0.75s + var(--i) * 0.14s);
+}
+
+.biz .biz-grade-right .biz-grade-label {
+  left: calc(100% - 0.5px);
+}
+
+.biz-grade-label small {
+  font-size: inherit;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .biz-more {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.6s var(--ease-out),
+      opacity 0.45s var(--ease);
+  }
+
+  .biz:hover .biz-more,
+  .biz:focus-within .biz-more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .biz-cta {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.5s var(--ease-out);
+  }
+
+  .biz:hover .biz-cta,
+  .biz:focus-within .biz-cta {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 961px) {
+
+  .biz-grades {
+    display: block;
+    /* object-fit: cover 와 같은 배율 — 사진 원본 좌표를 화면 좌표로 */
+    --s: max(calc(100cqw / 2048), calc(100cqh / 1365));
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(2048 * var(--s));
+    height: calc(1365 * var(--s));
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .biz:hover .biz-grade-box rect,
+  .biz:focus-within .biz-grade-box rect {
+    stroke-dashoffset: 0;
+    fill: rgba(255, 255, 255, 0.1);
+  }
+
+  .biz:hover .biz-grade-lead,
+  .biz:focus-within .biz-grade-lead {
+    transform: scaleY(1);
+  }
+
+  .biz:hover .biz-grade::before,
+  .biz:focus-within .biz-grade::before {
+    opacity: 1;
+  }
+
+  .biz:hover .biz-grade-label,
+  .biz:focus-within .biz-grade-label {
+    opacity: 1;
+    transform: none;
+  }
+
+  .biz-plate-note {
+    display: block;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 0.4s var(--ease) 0.5s,
+      transform 0.6s var(--ease-out) 0.5s;
+  }
+
+  .biz:hover .biz-plate-note,
+  .biz:focus-within .biz-plate-note {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ─── 반응형 ─────────────────────────────────────────────────────── */
 
 @media (max-width: 960px) {
 
@@ -136,22 +461,39 @@
     grid-column: span 2;
     grid-row: span 1;
   }
+
+  /* 두 칸 격자에서 다섯째 줄이 홀로 남지 않게 — 운송 카드는 한 줄을 다 쓴다 */
+  .biz-text {
+    grid-column: span 2;
+  }
 }
 
 @media (max-width: 640px) {
 
   .biz-grid {
     grid-template-columns: 1fr;
-    grid-auto-rows: minmax(300px, auto);
+    grid-auto-rows: minmax(340px, auto);
+    gap: 10px;
+  }
+
+  .biz-steel,
+  .biz-text {
+    grid-column: auto;
   }
 
   .biz-steel {
-    grid-column: auto;
-    min-height: 420px;
+    min-height: 460px;
   }
 
-  .biz-desc {
-    -webkit-line-clamp: unset;
-    display: block;
+  .biz-body {
+    padding-top: 104px;
+  }
+}
+
+/* 동작 줄이기 — 카드 안 시차를 끈다(사진은 제자리) */
+@media (prefers-reduced-motion: reduce) {
+
+  .biz-par {
+    transform: none !important;
   }
 }

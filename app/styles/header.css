@@ -1,51 +1,127 @@
-/*  헤더  */
+/*  헤더
+ *
+ *  히어로 위: 투명 + 위쪽 그늘(밝은 하늘 위에서도 흰 글자가 읽히게).
+ *  히어로 지난 뒤: 종이색 바탕 + 아래 1px 선. 지금 섹션 아래로 막대가 미끄러진다.
+ *  배경은 가상 요소에 깐다 — .hdr 자체에 backdrop-filter 를 주면 안의 고정 시트가 헤더 상자에 갇힌다.
+ */
 
 .hdr {
   position: fixed;
   inset: 0 0 auto;
   z-index: 60;
   color: #fff;
-  transition: background 0.3s var(--ease), color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  transition: color 0.3s var(--ease);
 }
 
-/* 사진 위에서도 글자가 읽히도록 위쪽만 살짝 어둡게 */
+/* 히어로 위 그늘 */
 .hdr::before {
   content: '';
   position: absolute;
-  inset: 0 0 -40px;
+  inset: 0 0 -48px;
   background: linear-gradient(rgba(8, 11, 14, 0.5), rgba(8, 11, 14, 0));
   pointer-events: none;
   transition: opacity 0.3s var(--ease);
 }
 
-.hdr.is-solid {
-  background: rgba(245, 246, 246, 0.94);
-  backdrop-filter: saturate(1.4) blur(14px);
+/* 히어로 안에서 스크롤 중: 어두운 유리. 밑으로 지나가는 제목·계기가 흐려져 헤더 글자와 겹쳐 읽히지 않는다. */
+.hdr-glass {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 13, 17, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease);
+}
+
+.hdr.is-dark .hdr-glass {
+  opacity: 1;
+}
+
+.hdr.is-dark::before {
+  opacity: 0;
+}
+
+/* 지나간 뒤 바탕 */
+.hdr::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(245, 246, 246, 0.92);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  color: var(--ink);
+  backdrop-filter: saturate(1.4) blur(14px);
   box-shadow: 0 1px 0 var(--rule);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+
+.hdr.is-solid {
+  color: var(--ink);
 }
 
 .hdr.is-solid::before {
   opacity: 0;
 }
 
-.hdr-bar {
-  position: relative;
-  height: var(--header-h);
-  display: flex;
-  align-items: center;
-  gap: 28px;
+.hdr.is-solid::after {
+  opacity: 1;
 }
 
+/* 시트가 열리면 헤더도 시트와 같은 강판색 위에 */
+.hdr.is-open {
+  color: #fff;
+}
+
+.hdr.is-open::before,
+.hdr.is-open::after,
+.hdr.is-open .hdr-glass {
+  opacity: 0;
+}
+
+/* 시트가 열리면 막대의 견적 문의는 숨긴다 — 시트 안에 같은 버튼이 크게 있다 */
+.hdr.is-open .hdr-cta {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hdr-bar {
+  position: relative;
+  z-index: 1;
+  height: var(--header-h);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  animation: hdr-in 0.9s var(--ease-out) 0.08s both;
+}
+
+@keyframes hdr-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ─── 마크 ─────────────────────────────────────────────────────────── */
+
 .hdr-mark {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 11px;
+  min-height: 44px;
   flex-shrink: 0;
 }
 
-/* 원본 시안의 마크: 파란 사각형, 흰 J, 아래 빨간 띠 */
+/* 원본 시안의 마크: 파란 사각형, 흰 J, 아래 빨간 띠 (푸터도 같은 클래스를 쓴다) */
 .hdr-logo {
   position: relative;
   display: inline-grid;
@@ -76,35 +152,58 @@
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.035em;
+  white-space: nowrap;
 }
+
+/* 폰 전용: 이름 옆 지금 섹션 */
+.hdr-here {
+  display: none;
+}
+
+/* ─── 데스크톱 목차: 같은 폭 칸 + 미끄러지는 막대 ─────────────────── */
 
 .hdr-nav {
-  display: flex;
-  gap: clamp(18px, 2.2vw, 34px);
-  margin-left: clamp(16px, 3vw, 48px);
-}
-
-.hdr-nav a {
+  --n: 6;
   position: relative;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  opacity: 0.82;
-  padding-block: 6px;
-  transition: opacity 0.2s var(--ease);
+  justify-self: center;
+  align-self: stretch;
 }
 
-.hdr-nav a::after {
+.hdr-nav ul {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  width: clamp(456px, 42vw, 612px);
+  height: 100%;
+}
+
+.hdr-nav li {
+  position: relative;
+}
+
+/* 칸 사이 가는 세로선 — 높이를 다 채우지 않아 조용하다 */
+.hdr-nav li + li::before {
   content: '';
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
+  top: 50%;
+  width: 1px;
+  height: 14px;
+  margin-top: -7px;
   background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s var(--ease-out);
+  opacity: 0.22;
+}
+
+.hdr-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: 0.8;
+  transition: opacity 0.2s var(--ease);
 }
 
 .hdr-nav a:hover,
@@ -112,17 +211,36 @@
   opacity: 1;
 }
 
-.hdr-nav a:hover::after,
-.hdr-nav a.is-active::after {
-  transform: scaleX(1);
+.hdr-nav a:focus-visible {
+  outline-offset: -6px;
 }
 
-.hdr.is-solid .hdr-nav a.is-active::after {
-  background: var(--jblue);
+.hdr-nav-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(100% / var(--n));
+  height: 2px;
+  padding: 0 18px;
+  background-clip: content-box;
+  background-color: currentColor;
+  transform: translateX(calc(var(--i, 0) * 100%)) scaleX(0);
+  transition: transform 0.55s var(--ease-out);
+  pointer-events: none;
 }
+
+.hdr-nav ul.has-active + .hdr-nav-bar {
+  transform: translateX(calc(var(--i, 0) * 100%)) scaleX(1);
+}
+
+.hdr.is-solid .hdr-nav-bar {
+  background-color: var(--jblue);
+}
+
+/* ─── 오른쪽: 전화 · 견적 문의 · 메뉴 ─────────────────────────────── */
 
 .hdr-actions {
-  margin-left: auto;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -131,7 +249,9 @@
 .hdr-tel {
   font-size: 13px;
   letter-spacing: 0.02em;
-  opacity: 0.82;
+  white-space: nowrap;
+  opacity: 0.84;
+  padding-block: 12px;
 }
 
 .hdr-tel:hover {
@@ -141,22 +261,27 @@
 .hdr-cta {
   display: inline-flex;
   align-items: center;
-  height: 42px;
+  height: 44px;
   padding: 0 18px;
   border-radius: 2px;
   background: #fff;
   color: var(--steel);
   font-size: 15px;
   font-weight: 700;
-  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  white-space: nowrap;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), opacity 0.25s var(--ease), visibility 0.25s;
 }
 
-.hdr.is-solid .hdr-cta {
+.hdr-cta:hover {
+  background: var(--zinc);
+}
+
+.hdr.is-solid:not(.is-open) .hdr-cta {
   background: var(--jblue);
   color: #fff;
 }
 
-.hdr.is-solid .hdr-cta:hover {
+.hdr.is-solid:not(.is-open) .hdr-cta:hover {
   background: var(--jblue-hover);
 }
 
@@ -177,7 +302,7 @@
   right: 11px;
   height: 2px;
   background: currentColor;
-  transition: transform 0.3s var(--ease-out), top 0.3s var(--ease-out);
+  transition: transform 0.35s var(--ease-out), top 0.35s var(--ease-out);
 }
 
 .hdr-menu span:first-child {
@@ -198,46 +323,142 @@
   transform: rotate(-45deg);
 }
 
+/* ─── 폰 메뉴 시트 ─────────────────────────────────────────────────── */
+
 .hdr-sheet {
   position: fixed;
-  inset: var(--header-h) 0 0;
-  background: var(--paper);
-  color: var(--ink);
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  background: var(--steel);
+  color: var(--on-steel);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 0.55s var(--ease-out),
+    visibility 0s linear 0.55s;
+}
+
+.hdr-sheet.is-open {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 0.65s var(--ease-out),
+    visibility 0s;
+}
+
+.hdr-sheet-inner {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-block: 24px 32px;
-  overflow-y: auto;
+  gap: 32px;
+  min-height: 100%;
+  padding-top: calc(var(--header-h) + 8px);
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
 
-.hdr-sheet[hidden] {
-  display: none;
+.hdr-sheet-list {
+  border-top: 1px solid var(--steel-rule);
 }
 
-.hdr-sheet nav {
+.hdr-sheet-list li,
+.hdr-sheet-foot {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.7s var(--ease-out);
+}
+
+.hdr-sheet.is-open .hdr-sheet-list li,
+.hdr-sheet.is-open .hdr-sheet-foot {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(0.12s + var(--k, 0) * 0.045s);
+}
+
+.hdr-sheet-list a {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 0 10px;
+  border-bottom: 1px solid var(--steel-rule);
 }
 
-.hdr-sheet nav a {
-  font-size: 30px;
+.hdr-sheet-ko {
+  font-size: clamp(30px, 9vw, 40px);
   font-weight: 800;
-  letter-spacing: -0.04em;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--rule);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
 }
 
-.hdr-sheet nav a:last-child {
-  color: var(--jblue);
+.hdr-sheet-en {
+  color: var(--on-steel-3);
+  white-space: nowrap;
+  transition: color 0.2s var(--ease);
+}
+
+.hdr-sheet-list a.is-active .hdr-sheet-en {
+  color: var(--on-steel);
+}
+
+.hdr-sheet-list a.is-active .hdr-sheet-en::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 2px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: currentColor;
 }
 
 .hdr-sheet-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--ink-3);
+  display: grid;
+  gap: 10px;
 }
+
+.hdr-sheet-btn {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.hdr-sheet-btn.btn-line {
+  color: var(--on-steel);
+  border-color: rgba(238, 241, 243, 0.4);
+}
+
+.hdr-sheet-info {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--steel-rule);
+}
+
+.hdr-sheet-info dt {
+  color: var(--on-steel-3);
+}
+
+.hdr-sheet-info dd {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--on-steel-2);
+}
+
+.hdr :where(a, button):focus-visible {
+  outline-color: currentColor;
+}
+
+.hdr.is-solid:not(.is-open) :where(a, button):focus-visible {
+  outline-color: var(--jblue);
+}
+
+/* ─── 반응형 ─────────────────────────────────────────────────────── */
 
 @media (max-width: 1180px) {
   .hdr-tel {
@@ -246,25 +467,82 @@
 }
 
 @media (max-width: 960px) {
+  .hdr-bar {
+    display: flex;
+    gap: 12px;
+  }
 
   .hdr-nav {
     display: none;
   }
 
+  .hdr-actions {
+    margin-left: auto;
+    gap: 10px;
+  }
+
   .hdr-menu {
     display: block;
+  }
+
+  .hdr-here {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    margin-left: -2px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--ink-3);
+    opacity: 0;
+    transition: opacity 0.25s var(--ease);
+  }
+
+  .hdr-here[data-show] {
+    opacity: 1;
+  }
+
+  .hdr-here-sep {
+    font-family: var(--mono);
+    font-weight: 400;
+    color: var(--ink-4);
+  }
+
+  .hdr-here-label {
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: hdr-here-in 0.45s var(--ease-out) both;
+  }
+
+  @keyframes hdr-here-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 
 @media (max-width: 640px) {
-
   .hdr-name {
     font-size: 17px;
   }
 
   .hdr-cta {
-    height: 38px;
     padding: 0 14px;
     font-size: 14px;
+  }
+}
+
+@media (max-width: 370px) {
+  .hdr-here {
+    display: none;
   }
 }

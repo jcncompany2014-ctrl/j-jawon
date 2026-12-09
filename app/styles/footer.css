@@ -1,68 +1,203 @@
-/*  푸터  */
+/*  푸터 — 닫는 문장 하나, 그리고 칸을 그은 정보 표  */
 
-.ftr-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
-  gap: 40px clamp(24px, 4vw, 64px);
-  padding-block: clamp(72px, 9vw, 120px) 56px;
+.ftr {
+  --ftr-rule: rgba(238, 241, 243, 0.16);
 }
 
-.ftr-name {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+/* 한글 라벨은 Pretendard 로 떨어지는데 띄어쓰기는 mono 폭(0.6em)이라 벌어진다 — 좁힌다 */
+.ftr .figtag {
+  word-spacing: -0.32em;
 }
 
-.ftr-tag {
-  margin: 14px 0 26px;
-  font-size: 15px;
-  color: var(--on-steel-2);
-}
-
-.ftr-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 14.5px;
-  color: var(--on-steel-2);
-}
-
-.ftr-col a:hover {
+.ftr :where(a):hover {
   color: #fff;
 }
 
+/* ── 닫는 장면 ───────────────────────────────────────────────────── */
+
+.ftr-close {
+  padding-block: clamp(64px, 7vw, 100px) clamp(44px, 4.4vw, 64px);
+}
+
+.ftr-close-tag {
+  color: var(--on-steel-2);
+}
+
+.ftr-line {
+  margin-top: 18px;
+  font-size: clamp(44px, 7.6vw, 116px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+  color: #fff;
+}
+
+.ftr-word {
+  display: inline-flex;
+  overflow: hidden;
+  /* 받침이 마스크에 잘리지 않게 아래로 여유 */
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.ftr-ch {
+  display: inline-block;
+}
+
+.ftr-reach {
+  margin-top: clamp(32px, 3.4vw, 48px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px clamp(28px, 4vw, 64px);
+}
+
+.ftr-tel,
+.ftr-addr {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ftr-tel .figtag,
+.ftr-addr .figtag {
+  color: var(--on-steel-2);
+}
+
+.ftr-tel {
+  font-size: clamp(26px, 2.6vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  transition: color 0.2s var(--ease);
+}
+
+.ftr-addr {
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--on-steel);
+}
+
+.ftr-cta {
+  margin-left: auto;
+}
+
+/* ── 정보 표 ─────────────────────────────────────────────────────── */
+
+.ftr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(238, 241, 243, 0.34);
+}
+
+.ftr-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px clamp(18px, 2.4vw, 32px) 30px;
+  border-left: 1px solid var(--ftr-rule);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--on-steel-2);
+}
+
+.ftr-cell:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.ftr-cell a {
+  width: fit-content;
+  transition: color 0.2s var(--ease);
+}
+
 .ftr-h {
-  margin-bottom: 6px;
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
-  color: var(--on-steel-3);
+  margin-bottom: 8px;
+  color: var(--on-steel);
+}
+
+.ftr-nav ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 8px 36px;
 }
 
 .ftr-base {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
-  padding-block: 22px 34px;
-  border-top: 1px solid var(--steel-rule);
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  color: var(--on-steel-3);
+  gap: 8px 24px;
+  padding-block: 20px 32px;
+  border-top: 1px solid var(--ftr-rule);
+  color: var(--on-steel-2);
 }
 
-@media (max-width: 1180px) {
+.ftr-base .figtag {
+  letter-spacing: 0.04em;
+}
 
-  .ftr-top {
+/* ── 반응형 ───────────────────────────────────────────────────────── */
+
+@media (max-width: 960px) {
+
+  .ftr-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ftr-nav {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--ftr-rule);
+  }
+
+  .ftr-cta {
+    margin-left: 0;
   }
 }
 
 @media (max-width: 640px) {
 
-  .ftr-top {
+  .ftr-grid {
     grid-template-columns: 1fr;
+  }
+
+  .ftr-cell,
+  .ftr-cell:first-child {
+    padding: 20px 0 24px;
+    border-left: 0;
+    border-top: 1px solid var(--ftr-rule);
+  }
+
+  .ftr-cell:first-child {
+    border-top: 0;
+  }
+
+  .ftr-nav ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ftr-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .ftr-reach {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ftr-cta {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ftr-ch {
+    transform: none !important;
   }
 }
