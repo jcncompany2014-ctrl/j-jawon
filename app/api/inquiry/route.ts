@@ -100,7 +100,7 @@ function page(r: Result) {
     : `${esc(r.error)} 급한 건은 전화로 연락 주세요.`;
   const tel = COMPANY.tel.replace(/-/g, '');
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · ${esc(COMPANY.nameKo)}</title>
-<style>body{margin:0;font-family:system-ui,'Pretendard',sans-serif;background:#f5f6f6;color:#0f1419;display:grid;place-items:center;min-height:100vh;padding:24px}main{max-width:520px}h1{font-size:28px;letter-spacing:-.03em;margin:0 0 12px}p{font-size:17px;line-height:1.7;color:#38424b;margin:0 0 24px}a{display:inline-block;margin-right:10px;padding:14px 20px;background:#0a3ac8;color:#fff;text-decoration:none;font-weight:700}a.l{background:transparent;color:#0f1419;border:1px solid #0f1419}</style></head>
+<style>body{margin:0;font-family:system-ui,'Pretendard',sans-serif;background:#f5f6f6;color:#0f1419;display:grid;place-items:center;min-height:100vh;padding:24px}main{max-width:520px}h1{font-size:28px;letter-spacing:-.03em;margin:0 0 12px}p{font-size:17px;line-height:1.7;color:#38424b;margin:0 0 24px}a{display:inline-block;margin-right:10px;padding:14px 20px;background:#0054a6;color:#fff;text-decoration:none;font-weight:700}a.l{background:transparent;color:#0f1419;border:1px solid #0f1419}</style></head>
 <body><main><h1>${title}</h1><p>${body}</p><a href="tel:${tel}">${esc(COMPANY.tel)} 전화</a><a class="l" href="/#inquiry">돌아가기</a></main></body></html>`;
   return new NextResponse(html, { status: r.ok ? 200 : r.status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }

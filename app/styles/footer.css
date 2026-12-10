@@ -128,15 +128,38 @@
 .ftr-base {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px 24px;
-  padding-block: 20px 32px;
+  gap: 14px 24px;
+  padding-block: 22px 32px;
   border-top: 1px solid var(--ftr-rule);
   color: var(--on-steel-2);
 }
 
 .ftr-base .figtag {
   letter-spacing: 0.04em;
+}
+
+/* 서명 줄: 공식 엠블럼 + 영문 워드마크 + 저작권 */
+.ftr-sign {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.ftr-emblem {
+  display: block;
+  height: 24px;
+  width: auto;
+}
+
+.ftr-wordmark {
+  display: block;
+  height: 15px;
+  width: auto;
+  margin-right: 10px;
+  color: var(--on-steel);
 }
 
 /* ── 반응형 ───────────────────────────────────────────────────────── */

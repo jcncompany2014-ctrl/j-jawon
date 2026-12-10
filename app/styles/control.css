@@ -320,12 +320,12 @@
 .ctrl-flash {
   position: absolute !important;
   inset: 0;
-  background: rgba(10, 58, 200, 0.38);
+  background: rgba(0, 84, 166, 0.38);
   pointer-events: none;
 }
 
 .ctrl-tr.is-own .ctrl-flash {
-  background: rgba(10, 58, 200, 0.6);
+  background: rgba(0, 84, 166, 0.6);
 }
 
 .ctrl-st {
@@ -765,7 +765,7 @@
   height: 48px;
   margin: -24px 0 0 -24px;
   border-radius: 50%;
-  background: rgba(10, 58, 200, 0.45);
+  background: rgba(0, 84, 166, 0.45);
   pointer-events: none;
 }
 

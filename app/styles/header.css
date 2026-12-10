@@ -116,43 +116,24 @@
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   min-height: 44px;
   flex-shrink: 0;
 }
 
-/* 원본 시안의 마크: 파란 사각형, 흰 J, 아래 빨간 띠 (푸터도 같은 클래스를 쓴다) */
-.hdr-logo {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
+/* 공식 CI(components/BrandLogo) — 엠블럼은 원본 색, 국문 워드마크는 헤더 글자색을 따른다 */
+.hdr-emblem {
+  display: block;
   height: 28px;
-  background: var(--jblue);
-  color: #fff;
-  font-family: var(--mono);
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1;
-  padding-bottom: 3px;
+  width: auto;
   flex-shrink: 0;
 }
 
-.hdr-logo::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: #c81e1e;
-}
-
-.hdr-name {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  white-space: nowrap;
+.hdr-wordmark {
+  display: block;
+  height: 19px;
+  width: auto;
+  flex-shrink: 0;
 }
 
 /* 폰 전용: 이름 옆 지금 섹션 */
@@ -531,8 +512,16 @@
 }
 
 @media (max-width: 640px) {
-  .hdr-name {
-    font-size: 17px;
+  .hdr-mark {
+    gap: 8px;
+  }
+
+  .hdr-emblem {
+    height: 24px;
+  }
+
+  .hdr-wordmark {
+    height: 16px;
   }
 
   .hdr-cta {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { COMPANY, NAV } from '@/lib/content';
+import { Emblem, WordmarkKo } from './BrandLogo';
 
 /**
  * 히어로 위에서는 투명하게 떠 있다가, 히어로 아래 끝이 헤더를 지나면 바탕을 깐다.
@@ -142,8 +143,8 @@ export function Header() {
       <span className="hdr-glass" aria-hidden="true" />
       <div className="shell hdr-bar">
         <a href="#top" className="hdr-mark" onClick={go} aria-label={`${COMPANY.nameKo} 처음으로`}>
-          <span className="hdr-logo" aria-hidden="true">J</span>
-          <span className="hdr-name" aria-hidden="true">{COMPANY.nameKo}</span>
+          <Emblem className="hdr-emblem" />
+          <WordmarkKo className="hdr-wordmark" />
         </a>
 
         {/* 폰에서만: 지금 섹션 */}

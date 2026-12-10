@@ -1,5 +1,6 @@
 import { COMPANY, NAV } from '@/lib/content';
 import { FooterLine } from './FooterLine';
+import { Emblem, WordmarkEn } from './BrandLogo';
 
 /**
  * 닫는 장면. 큰 문장 하나("고철을 원료로 되돌립니다.")가 글자씩 솟고, 그 아래로 전화·주소를
@@ -71,9 +72,13 @@ export function Footer() {
         </div>
 
         <div className="ftr-base">
-          <span className="figtag">
-            © {new Date().getFullYear()} {COMPANY.legalEn}
-          </span>
+          <p className="ftr-sign">
+            <Emblem className="ftr-emblem" />
+            <WordmarkEn className="ftr-wordmark" title={COMPANY.nameEn} />
+            <span className="figtag">
+              © {new Date().getFullYear()} {COMPANY.legalEn}
+            </span>
+          </p>
           <span className="figtag">STEEL SCRAP · NON-FERROUS · WASTE · LOGISTICS</span>
         </div>
       </div>

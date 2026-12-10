@@ -3,6 +3,7 @@ import { Reveal } from './motion-primitives';
 import { CompanyStatement } from './CompanyStatement';
 import { CompanyTonnage } from './CompanyTonnage';
 import { CompanyHistory } from './CompanyHistory';
+import { Emblem } from './BrandLogo';
 
 /**
  * 회사 — 계량증명서처럼 읽히는 기록지 한 장.
@@ -23,6 +24,7 @@ export function Company() {
           <div className="tblock xmarks">
             <div className="tblock-name">
               <p className="figtag tblock-label">회사 개요</p>
+              <Emblem className="tblock-emblem" />
               <p className="tblock-ko">{COMPANY.nameKo}</p>
               <p className="figtag tblock-en">{COMPANY.legalEn}</p>
             </div>

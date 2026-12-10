@@ -244,9 +244,19 @@
   color: var(--ink-3);
 }
 
-.tblock-ko {
+/* 도면 표제란의 회사 마크 칸 — 공식 엠블럼 */
+.tblock-emblem {
+  display: block;
+  align-self: flex-start;
+  width: auto;
+  height: 40px;
   margin-top: auto;
   padding-top: 28px;
+  box-sizing: content-box;
+}
+
+.tblock-ko {
+  margin-top: 14px;
   font-size: clamp(24px, 2.1vw, 30px);
   font-weight: 800;
   letter-spacing: -0.035em;
@@ -466,8 +476,13 @@
     border-bottom: 1px solid var(--ink);
   }
 
+  .tblock-emblem {
+    height: 34px;
+    padding-top: 16px;
+  }
+
   .tblock-ko {
-    padding-top: 14px;
+    margin-top: 10px;
   }
 
   /* 연혁: 자와 지시선을 빼고 세로 목록. 왼쪽 기준선이 위에서 아래로 그려진다. */

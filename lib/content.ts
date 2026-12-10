@@ -8,8 +8,9 @@
 export const COMPANY = {
   nameKo: '(주)제이자원',
   shortKo: '제이자원',
-  nameEn: 'J-JAWON RESOURCES',
-  legalEn: 'J-JAWON RESOURCES CO., LTD.',
+  /** 영문 표기는 공식 로고(2026-01) 워드마크를 따른다 */
+  nameEn: 'J Resources',
+  legalEn: 'J RESOURCES CO., LTD.',
   founded: '1998.09.11',
   foundedYear: 1998,
   address: '인천광역시 서구 봉수대로 245',

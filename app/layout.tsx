@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { COMPANY } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { MotionRoot } from '@/components/MotionRoot';
 import './globals.css';
@@ -8,7 +9,7 @@ const DESCRIPTION =
   '1998년 인천에서 시작한 자원순환 기업. 철스크랩·비철금속·사업장폐기물을 직접 수거하고 직접 가공해 제강사와 실수요처에 공급합니다. 연 36만 톤, 현대제철 협력사.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://j-jawon.co.kr'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: `${COMPANY.nameKo} — 철스크랩·비철금속·폐기물 자원순환`,
     template: `%s | ${COMPANY.nameKo}`,
@@ -33,13 +34,13 @@ export const metadata: Metadata = {
     siteName: COMPANY.nameKo,
     title: `${COMPANY.nameKo} — 고철을 원료로 되돌리는 28년`,
     description: DESCRIPTION,
-    images: [{ url: '/images/yard.webp', width: 2048, height: 1152, alt: '인천 서구 본사 야드 전경' }],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: `${COMPANY.nameKo} 로고와 인천 서구 본사 야드` }],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${COMPANY.nameKo} — 고철을 원료로 되돌리는 28년`,
     description: DESCRIPTION,
-    images: ['/images/yard.webp'],
+    images: ['/og.jpg'],
   },
   robots: { index: true, follow: true },
 };
@@ -56,7 +57,8 @@ const JSON_LD = {
   '@type': 'Organization',
   name: COMPANY.nameKo,
   alternateName: COMPANY.legalEn,
-  url: 'https://j-jawon.co.kr',
+  url: SITE_URL,
+  logo: `${SITE_URL}/brand/j-resources-logo.png`,
   foundingDate: '1998-09-11',
   description: DESCRIPTION,
   address: {

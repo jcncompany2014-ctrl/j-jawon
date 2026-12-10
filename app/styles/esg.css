@@ -376,8 +376,8 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, var(--jblue) 0%, rgba(10, 58, 200, 0) 42%),
-    linear-gradient(90deg, rgba(10, 58, 200, 0.92) 0%, rgba(10, 58, 200, 0.55) 60%, rgba(10, 58, 200, 0.4) 100%),
+    linear-gradient(180deg, var(--jblue) 0%, rgba(0, 84, 166, 0) 42%),
+    linear-gradient(90deg, rgba(0, 84, 166, 0.92) 0%, rgba(0, 84, 166, 0.55) 60%, rgba(0, 84, 166, 0.4) 100%),
     var(--jblue);
   mix-blend-mode: multiply;
 }
