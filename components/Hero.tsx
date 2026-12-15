@@ -118,7 +118,7 @@ export function Hero() {
         <div className="hero-copy">
           <p className="hero-meta figtag" {...rise(T.meta)}>
             <span>철스크랩 · 비철금속 · 폐기물</span>
-            <span>인천 서구 · {COMPANY.foundedYear}년부터</span>
+            <span>인천 서해구 · {COMPANY.foundedYear}년부터</span>
           </p>
 
           {/* 줄은 직접 정한다. 데스크톱은 2줄(둘째·셋째 줄을 한 줄로), 폰은 3줄. */}

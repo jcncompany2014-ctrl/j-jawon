@@ -45,7 +45,7 @@ const FLEET_PLATES = new Set(FLEET0.map((f) => f.plate));
 const JOBS = [
   { from: '남동공단 발생처', meta: '철스크랩 · 예상 24톤', item: '중량 A', net: 24_380, linked: false },
   { from: '하차지 인근 발생처', meta: '3.2 km · 예상 18톤', item: '경량', net: 18_620, linked: true },
-  { from: '서구 공단 발생처', meta: '4.1 km · 예상 21톤', item: '중량 B', net: 21_140, linked: true },
+  { from: '서해구 공단 발생처', meta: '4.1 km · 예상 21톤', item: '중량 B', net: 21_140, linked: true },
   { from: '남동공단 발생처', meta: '5.6 km · 예상 16톤', item: '생철', net: 16_260, linked: true },
 ] as const;
 

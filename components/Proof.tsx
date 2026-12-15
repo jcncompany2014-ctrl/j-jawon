@@ -6,7 +6,7 @@ import { Reveal } from './motion-primitives';
  * 그다음 거래 관계. 도면의 표제란처럼 칸을 긋고, 칸마다 무엇인지 라벨을 단다.
  *
  * "준비중"은 숨기지 않고 빗금으로 다르게 그린다 — 보유와 섞어 쓰면 심사에서 한 번
- * 걸리는 순간 나머지도 의심받는다. 허가번호는 증서 사본을 받기 전까지 비워 두고 그렇게 밝힌다.
+ * 걸리는 순간 나머지도 의심받는다. 번호를 확인하지 못한 허가는 지어 넣지 않고 "요청 시 제출"로 적는다.
  */
 export function Proof() {
   const pending = CERTS.filter((c) => c.status === '준비중').length;
@@ -37,18 +37,18 @@ export function Proof() {
           {/* ── 허가 및 등록 — 표제란 ── */}
           <div className="sheet-band">
             <div className="sheet-label">
-              <h3 className="figtag">허가 및 등록</h3>
+              <h3 className="figtag">허가 · 신고 · 등록</h3>
               <p className="num">
-                보유·등록 {held} <span aria-hidden="true">/</span> 준비중 {pending}
+                보유·신고·등록 {held} <span aria-hidden="true">/</span> 준비중 {pending}
               </p>
             </div>
 
             <Reveal className="tb xmarks">
               <div className="tb-cols figtag" aria-hidden="true">
-                <span>허가 · 등록</span>
+                <span>허가 · 신고 · 등록</span>
                 <span>발급 기관</span>
                 <span>상태</span>
-                <span>허가번호</span>
+                <span>번호</span>
               </div>
               <ul className="tb-rows">
                 {CERTS.map((c) => {
@@ -65,9 +65,9 @@ export function Proof() {
                         <span className="tb-status">{c.status}</span>
                       </span>
                       <span className="tb-cell">
-                        <span className="tb-k figtag">허가번호</span>
+                        <span className="tb-k figtag">번호</span>
                         <span className={`tb-no${c.no ? ' num' : ''}`}>
-                          {c.no ?? (isPending ? '취득 후 기재' : '증서 사본 교체 예정')}
+                          {c.no ?? (isPending ? '취득 후 기재' : '요청 시 제출')}
                         </span>
                       </span>
                     </li>
@@ -77,13 +77,13 @@ export function Proof() {
               <div className="tb-legend">
                 <span className="tb-key">
                   <i className="sw sw-held" aria-hidden="true" />
-                  보유 · 등록 · 완비
+                  보유 · 신고 · 등록 · 완비
                 </span>
                 <span className="tb-key">
                   <i className="sw sw-pending" aria-hidden="true" />
                   준비중 — 아직 보유하지 않음
                 </span>
-                <span className="tb-legend-note">허가번호·유효기간은 증서 사본으로 교체 예정</span>
+                <span className="tb-legend-note">허가증·신고증명서 사본은 요청 시 제출합니다</span>
               </div>
             </Reveal>
           </div>

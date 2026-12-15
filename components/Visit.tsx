@@ -20,7 +20,7 @@ export function Visit() {
           <div className="visit-side">
             <p className="kicker">오시는 길</p>
             <h2 className="display visit-title">
-              인천광역시 서구
+              인천광역시 서해구
               <br />
               봉수대로 245
             </h2>
@@ -38,7 +38,7 @@ export function Visit() {
                 <span className="arrow" aria-hidden="true">↗</span>
                 <span className="sr-only">(새 창)</span>
               </a>
-              <a className="btn btn-line dark" href={`https://map.kakao.com/?q=${q}`} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn-line dark" href={COMPANY.kakaoPlace} target="_blank" rel="noopener noreferrer">
                 <span>카카오맵</span>
                 <span className="arrow" aria-hidden="true">↗</span>
                 <span className="sr-only">(새 창)</span>
@@ -106,12 +106,12 @@ export function Visit() {
             <h3>현장을 아는 사람과 오래 일합니다</h3>
             <p className="recruit-lede">
               경력은 우대하되, 처음이어도 사수를 붙여 단계별로 가르칩니다. 지원은{' '}
-              <a href={`mailto:${COMPANY.recruitEmail}`}>{COMPANY.recruitEmail}</a>
+              <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
             </p>
             <ul className="jobs">
               {JOBS.map((j) => (
                 <li key={j.title}>
-                  <a href={`mailto:${COMPANY.recruitEmail}?subject=${encodeURIComponent(`[지원] ${j.title}`)}`}>
+                  <a href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(`[지원] ${j.title}`)}`}>
                     <span className="job-t">{j.title}</span>
                     <span className="job-m">{j.meta}</span>
                     <span className="job-type figtag">

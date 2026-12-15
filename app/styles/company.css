@@ -601,9 +601,10 @@
     grid-auto-flow: row dense;
   }
 
-  /* 긴 값은 두 칸을 쓴다: 소재지, 임직원 */
+  /* 긴 값은 두 칸을 쓴다: 소재지, 업종, 임직원 */
   .tblock-cell:nth-child(2),
-  .tblock-cell:nth-child(6) {
+  .tblock-cell:nth-child(5),
+  .tblock-cell:nth-child(9) {
     grid-column: span 2;
   }
 

@@ -40,17 +40,19 @@ export function Footer() {
             <a href={`tel:${tel}`} className="num">
               T. {COMPANY.tel}
             </a>
-            <a href={`mailto:${COMPANY.salesEmail}`}>{COMPANY.salesEmail}</a>
-            <a href={`mailto:${COMPANY.recruitEmail}`}>{COMPANY.recruitEmail}</a>
+            <span className="num">F. {COMPANY.fax}</span>
+            <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
             <span>{COMPANY.hours}</span>
           </div>
 
           <div className="ftr-cell">
             <p className="ftr-h figtag">사업자 정보</p>
-            <span>{COMPANY.nameKo}</span>
+            <span>
+              {COMPANY.nameKo} · 대표자 {COMPANY.ceo}
+            </span>
             <span>설립 {COMPANY.founded}</span>
-            <span>사업자등록 {COMPANY.bizNo}</span>
-            <span>폐기물처리업 허가 {COMPANY.permitNo}</span>
+            <span>사업자등록번호 {COMPANY.bizNo}</span>
+            <span>폐기물처리(재활용) 신고 {COMPANY.reportNo}</span>
           </div>
 
           <nav className="ftr-cell ftr-nav" aria-label="바로가기">

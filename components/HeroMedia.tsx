@@ -76,7 +76,7 @@ export function HeroMedia({
         >
           <Image
             src={STILL}
-            alt={STILL_IS_YARD ? '인천 서구 본사 야드. 철스크랩 더미 사이에서 집게 굴착기가 고철을 옮기고 있다.' : ''}
+            alt={STILL_IS_YARD ? '인천 서해구 본사 야드. 철스크랩 더미 사이에서 집게 굴착기가 고철을 옮기고 있다.' : ''}
             fill
             preload
             fetchPriority="high"

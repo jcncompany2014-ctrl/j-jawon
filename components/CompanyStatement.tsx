@@ -17,7 +17,7 @@ import { COMPANY } from '@/lib/content';
 // **굵게** 표시가 수치. 문구는 COMPANY 값에서 만든다(숫자가 두 곳에서 어긋나지 않게).
 // 숫자와 단위 사이는 줄바꿈 없는 공백(\u00a0) — "36만 / 톤" 처럼 갈라지지 않고 한 단어로 밝아진다.
 const SOURCE =
-  `**${COMPANY.foundedYear}년**부터 인천 서구에서, 임직원 **${COMPANY.staff}명**이 직영으로 ` +
+  `**${COMPANY.foundedYear}년**부터 인천 서해구에서, 임직원 **${COMPANY.staff}명**이 직영으로 ` +
   `연 **36만\u00a0톤**을 계량하고 가공합니다. 연매출 **1,500억\u00a0원**, **${COMPANY.partner}**입니다.`;
 
 type Seg = { t: string; b: boolean };

@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     siteName: COMPANY.nameKo,
     title: `${COMPANY.nameKo} — 고철을 원료로 되돌리는 28년`,
     description: DESCRIPTION,
-    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: `${COMPANY.nameKo} 로고와 인천 서구 본사 야드` }],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: `${COMPANY.nameKo} 로고와 인천 본사 야드` }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -56,7 +56,8 @@ const JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: COMPANY.nameKo,
-  alternateName: COMPANY.legalEn,
+  legalName: COMPANY.legalKo,
+  alternateName: [COMPANY.shortKo, COMPANY.legalEn],
   url: SITE_URL,
   logo: `${SITE_URL}/brand/j-resources-logo.png`,
   foundingDate: '1998-09-11',
@@ -64,18 +65,24 @@ const JSON_LD = {
   address: {
     '@type': 'PostalAddress',
     streetAddress: '봉수대로 245',
-    addressLocality: '서구',
+    addressLocality: '서해구',
     addressRegion: '인천광역시',
     addressCountry: 'KR',
+    postalCode: COMPANY.postalCode,
   },
+  telephone: `+82-${COMPANY.tel.slice(1)}`,
+  faxNumber: `+82-${COMPANY.fax.slice(1)}`,
+  email: COMPANY.email,
+  taxID: COMPANY.bizNo,
+  sameAs: [COMPANY.kakaoPlace],
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: `+82-${COMPANY.tel.slice(1).replace(/-/g, '-')}`,
+    telephone: `+82-${COMPANY.tel.slice(1)}`,
     contactType: 'sales',
-    email: COMPANY.salesEmail,
+    email: COMPANY.email,
     availableLanguage: ['ko'],
   },
-  numberOfEmployees: { '@type': 'QuantitativeValue', value: 40 },
+  numberOfEmployees: { '@type': 'QuantitativeValue', value: COMPANY.staff },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

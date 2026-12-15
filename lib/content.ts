@@ -6,26 +6,33 @@
  */
 
 export const COMPANY = {
-  nameKo: '(주)제이자원',
+  /** 로고·법인 등기와 같은 순서 — (주)가 뒤에 온다 */
+  nameKo: '제이자원(주)',
+  legalKo: '제이자원주식회사',
   shortKo: '제이자원',
   /** 영문 표기는 공식 로고(2026-01) 워드마크를 따른다 */
   nameEn: 'J Resources',
   legalEn: 'J RESOURCES CO., LTD.',
   founded: '1998.09.11',
   foundedYear: 1998,
-  address: '인천광역시 서구 봉수대로 245',
-  tel: '032-000-0000',
-  salesEmail: 'sales@j-jawon.co.kr',
-  recruitEmail: 'recruit@j-jawon.co.kr',
-  hours: '평일 08:00 – 18:00 · 긴급 반출 상시',
+  ceo: '정대국',
+  /** 2026-07-01 행정구역 개편으로 서구 → 서해구. 도로명과 건물번호는 그대로다. */
+  address: '인천광역시 서해구 봉수대로 245',
+  postalCode: '22844',
+  kakaoPlace: 'https://place.map.kakao.com/8514275',
+  tel: '032-579-5700',
+  fax: '032-579-0131',
+  email: 'j2jawon2@naver.com',
+  hours: '월~토 07:30 – 17:00 · 긴급 반출 상시',
   /** 연간 처리량(톤). 히어로 계량 표시기와 본문 수치가 이 값을 함께 쓴다. */
   annualTons: 360_000,
   staff: 40,
   revenueEok: 1500,
   vehicles: 30,
   partner: '현대제철 협력사',
-  bizNo: '000-00-00000',
-  permitNo: '제0000호',
+  bizNo: '137-81-20888',
+  /** 폐기물처리(재활용) 신고 번호. 허가가 아니라 신고다 — 화면에서도 '신고'라고 적는다. */
+  reportNo: '제2025-4호',
 } as const;
 
 /**
@@ -159,15 +166,18 @@ export const BUSINESS: {
 /** 회사 개요 표제란. 값은 짧게, 덧붙일 말은 note 로 — 칸 안에서 값이 먼저 읽히게. */
 export const PROFILE: readonly { k: string; v: string; note?: string }[] = [
   { k: '설립', v: '1998년 9월 11일' },
-  { k: '소재지', v: '인천광역시 서구 봉수대로 245' },
+  { k: '소재지', v: COMPANY.address },
   { k: '주요 관계', v: '현대제철 협력사' },
+  { k: '대표자', v: COMPANY.ceo },
+  { k: '업종', v: '고철 가공처리', note: '고철 · 비철 · 합성수지 도소매' },
+  { k: '압축 처리능력', v: '1일 500톤', note: '압축시설 300kW · 보관시설 6,120m³' },
   { k: '연평균 매출', v: '1,500억 원 이상' },
   { k: '연 처리량', v: '약 36만 톤', note: '철스크랩 · 비철 · 폐기물 합산' },
   { k: '임직원', v: '40명', note: '수거 · 계량 · 가공 · 운송 · 정산 직영' },
 ];
 
 export const HISTORY = [
-  { year: '1998', items: ['(주)제이자원 설립, 인천에서 철스크랩 수집 시작'] },
+  { year: '1998', items: ['제이자원(주) 설립, 인천에서 철스크랩 수집 시작'] },
   { year: '2005', items: ['비철금속(구리·알루미늄) 취급 확대', '자체 운송 차량 도입, 직영 물류 체계 구축'] },
   { year: '2011', items: ['사업장폐기물 수집·운반 및 재활용 진출', '인천 야드 확장, 계량·선별 라인 증설'] },
   { year: '2016', items: ['현대제철 협력사 등록', '산업 부산물 재자원화 본격화'] },
@@ -177,20 +187,21 @@ export const HISTORY = [
 ] as const;
 
 /**
- * 허가·등록 표제란. no 는 증서 사본을 받으면 그대로 옮겨 적는다 — 비어 있으면 화면에
- * "증서 사본 교체 예정"이라고 밝힌다. 번호를 지어 넣지 않는다.
+ * 허가·신고·등록 표제란. no 는 증서 사본을 받으면 그대로 옮겨 적는다 — 비어 있으면 화면에
+ * "요청 시 제출"이라고 적는다. 번호를 지어 넣지 않는다.
  */
 export const CERTS: readonly {
   name: string;
   org: string;
-  status: '보유' | '등록' | '완비' | '준비중';
+  status: '보유' | '신고' | '등록' | '완비' | '준비중';
   no: string | null;
 }[] = [
+  { name: '폐기물처리(재활용) 신고', org: '관할 구청', status: '신고', no: COMPANY.reportNo },
   { name: '폐기물 종합재활용업 허가', org: '관할 지방자치단체', status: '보유', no: null },
   { name: '폐기물 수집·운반업 허가', org: '관할 지방자치단체', status: '보유', no: null },
   { name: '지정폐기물 처리 허가', org: '한강유역환경청', status: '보유', no: null },
   { name: '현대제철 협력사 등록', org: '현대제철㈜', status: '등록', no: null },
-  { name: '사업자등록 · 법인등기', org: '국세청 · 법원', status: '완비', no: null },
+  { name: '사업자등록 · 법인등기', org: '국세청 · 법원', status: '완비', no: COMPANY.bizNo },
   { name: 'ISO 9001 / 14001', org: '인증기관', status: '준비중', no: null },
 ];
 
@@ -249,7 +260,8 @@ export const ESG = [
 
 export const CONTACT_INFO = [
   { k: '대표전화', v: COMPANY.tel, href: `tel:${COMPANY.tel.replace(/-/g, '')}` },
-  { k: '영업 문의', v: COMPANY.salesEmail, href: `mailto:${COMPANY.salesEmail}` },
+  { k: '이메일', v: COMPANY.email, href: `mailto:${COMPANY.email}` },
+  { k: '팩스', v: COMPANY.fax },
   { k: '운영시간', v: COMPANY.hours },
 ] as const;
 
@@ -295,10 +307,11 @@ export const ACCESS = [
   { k: '대형 차량', v: '야드 안 진입·회차 가능, 계량대 바로 옆 배차' },
   { k: '방문 상담', v: '미리 연락 주시면 담당자가 야드를 같이 돌며 안내합니다' },
   { k: '주차', v: '방문 차량 전용 구역 운영' },
+  { k: '옛 주소', v: '내비에 안 나오면 ‘인천 서구 봉수대로 245’로 찾으세요. 2026년 7월 서해구로 바뀌었습니다' },
 ] as const;
 
 export const JOBS = [
-  { title: '야드 선별·가공', meta: '인천 서구 본사 야드 · 경력 무관', type: '정규직' },
+  { title: '야드 선별·가공', meta: '인천 서해구 본사 야드 · 경력 무관', type: '정규직' },
   { title: '대형 차량 운전 (암롤·카고)', meta: '1종 대형 필수 · 경력 우대', type: '정규직' },
   { title: '영업 (제조사·플랜트)', meta: 'B2B 영업 3년 이상', type: '정규직' },
   { title: '환경·허가 관리', meta: '폐기물 관련 법규 이해자 우대', type: '정규직' },
