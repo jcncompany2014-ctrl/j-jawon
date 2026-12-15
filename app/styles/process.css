@@ -544,17 +544,18 @@
 }
 
 .pw-digits {
-  fill: #fff;
-  font-family: var(--sans);
-  font-size: 92px;
+  fill: var(--lit);
+  font-family: var(--seg);
+  font-size: 70px;
   font-weight: 700;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  filter: drop-shadow(0 0 9px var(--lit-glow));
 }
 
 .pw-digits .pw-unit {
   fill: rgba(255, 255, 255, 0.72);
-  font-size: 40px;
+  font-family: var(--sans);
+  font-size: 36px;
   font-weight: 600;
   letter-spacing: 0;
 }

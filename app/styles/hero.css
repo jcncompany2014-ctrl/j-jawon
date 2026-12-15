@@ -1,4 +1,4 @@
-/*  히어로 — 숫자판(.rdo-year)의 모양은 readout.css 에 있고, 여기서는 자리만 잡는다.  */
+/*  히어로 — 실적판(.yr)의 모양은 readout.css 에 있고, 여기서는 자리만 잡는다.  */
 
 .hero {
   --hero-ink: #080b0e;
@@ -91,8 +91,11 @@
   will-change: transform, opacity;
 }
 
+/* 실적판은 제목 줄까지 걸쳐 놓는다 — 높이가 제목과 기록 띠를 아래로 밀지 않게. (둘째 줄 제목은 실적판 왼쪽에서 끝난다) */
 .hero-gauge {
-  grid-area: gauge;
+  grid-column: 2;
+  grid-row: 1 / 4;
+  align-self: start;
   justify-self: end;
 }
 
@@ -287,6 +290,10 @@
       '.'
       'copy'
       'spec';
+  }
+
+  .hero-gauge {
+    grid-area: gauge;
   }
 
   .hero-spec {

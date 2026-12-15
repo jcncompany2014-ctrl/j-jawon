@@ -47,7 +47,7 @@ const PHASES: readonly { key: ScalePhase; name: string; foot: string }[] = [
 const TARE_SHARE = `${((LOAD.tare / LOAD.gross) * 100).toFixed(2)}%`;
 
 /**
- * 계량 화면. 첫 화면의 숫자판과 같은 얼굴(readout.css)이고, 숫자와 막대는 밖에서 받은
+ * 계량 화면. 사진 속 계기판과 같은 창·같은 숫자(readout.css 의 .rdo)이고, 숫자와 막대는 밖에서 받은
  * motion value 를 그대로 그린다 — 리렌더 없이 스크롤·스프링을 따라간다.
  * 막대 전체가 총중량이다. 빈 차 무게를 덜어 내고 남는 파란 부분이 실중량.
  */
@@ -74,8 +74,11 @@ export function ProcessScale({
         ))}
         <span className={`rdo-state${stable ? ' is-on' : ''}`}>{state}</span>
       </div>
-      <p className="rdo-value">
-        <motion.span>{shown}</motion.span>
+      <p className="rdo-screen">
+        <span className="rdo-num">
+          <span className="rdo-ghost">88,888</span>
+          <motion.span className="rdo-on">{shown}</motion.span>
+        </span>
         <span className="rdo-unit">kg</span>
       </p>
       <div className="rdo-bar" data-phase={phase} style={{ '--tare': TARE_SHARE } as React.CSSProperties}>

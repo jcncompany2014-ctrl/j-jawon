@@ -78,10 +78,10 @@ export function WeighOverlay({
 
       <svg className="pw-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
         <polygon className="pw-screen" points={SCREEN_PTS} />
-        {/* y 33 = 숫자 높이(92 × 0.71)의 절반 — 화면 한가운데 */}
-        <text className="pw-digits" transform={SCREEN_MATRIX} x="0" y="33" textAnchor="middle">
+        {/* 세그먼트 숫자는 높이가 글자 크기와 같다. y 35 = 70 의 절반 — 화면 한가운데 */}
+        <text className="pw-digits" transform={SCREEN_MATRIX} x="0" y="35" textAnchor="middle">
           <motion.tspan>{shown}</motion.tspan>
-          <tspan className="pw-unit" dx="10">kg</tspan>
+          <tspan className="pw-unit" dx="12">kg</tspan>
         </text>
         {LEADERS.map((l, i) => (
           <Leader key={l.key} d={l.d} dot={l.dot} progress={marks[i]} />
