@@ -1,4 +1,4 @@
-/*  히어로 — 실적판(.yr)의 모양은 readout.css 에 있고, 여기서는 자리만 잡는다.  */
+/*  히어로 — 연간 처리량 칸(.yr)의 속은 readout.css 에 있고, 여기서는 자리만 잡는다.  */
 
 .hero {
   --hero-ink: #080b0e;
@@ -79,24 +79,15 @@
   position: relative;
   min-height: 100svh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto;
   grid-template-areas:
-    '. gauge'
-    '. .'
-    'copy copy'
-    'spec spec';
+    '.'
+    'copy'
+    'base';
   padding-top: calc(var(--header-h) + clamp(16px, 3vh, 36px));
   padding-bottom: clamp(20px, 3.2vh, 32px);
   will-change: transform, opacity;
-}
-
-/* 실적판은 제목 줄까지 걸쳐 놓는다 — 높이가 제목과 기록 띠를 아래로 밀지 않게. (둘째 줄 제목은 실적판 왼쪽에서 끝난다) */
-.hero-gauge {
-  grid-column: 2;
-  grid-row: 1 / 4;
-  align-self: start;
-  justify-self: end;
 }
 
 .hero-copy {
@@ -163,46 +154,55 @@
   gap: 12px;
 }
 
-/* ─── 기록 띠(표제란) ─────────────────────────────────────────────── */
+/* ─── 바닥 표제란 ─────────────────────────────────────────────────
+ * 한 테두리 안에 [연간 처리량 | 운송 | 계량 | 납품]. 숫자를 따로 띄우지 않고 화면 바닥의 기준선에 앉힌다. */
 
-.hero-spec {
+.hero-base {
   --rule-c: rgba(255, 255, 255, 0.2);
-  grid-area: spec;
+  grid-area: base;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
   margin-top: clamp(24px, 3.6vh, 40px);
   border: 1px solid var(--rule-c);
-  background: rgba(8, 11, 14, 0.34);
+  background: rgba(8, 11, 14, 0.5);
   -webkit-backdrop-filter: blur(8px) saturate(1.1);
   backdrop-filter: blur(8px) saturate(1.1);
   color: #fff;
 }
 
-.hero-spec.xmarks::before,
-.hero-spec.xmarks::after {
+.hero-base.xmarks::before,
+.hero-base.xmarks::after {
   opacity: 0.85;
 }
 
+.hero-spec {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 이름은 위, 값은 바닥 — 값이 왼쪽 큰 숫자와 같은 밑줄에 앉는다 */
 .hero-spec-cell {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 6px;
-  padding: 14px clamp(16px, 1.6vw, 22px) 16px;
+  padding: 16px clamp(14px, 1.6vw, 22px) 18px;
   min-width: 0;
-}
-
-.hero-spec-cell + .hero-spec-cell {
   border-left: 1px solid var(--rule-c);
 }
 
 .hero-spec dt {
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .hero-spec dd {
-  font-size: clamp(16px, 1.25vw, 19px);
+  font-size: clamp(17px, 1.5vw, 23px);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -282,49 +282,44 @@
   }
 }
 
-@media (max-width: 960px) {
-  .hero-inner {
+@media (max-width: 1100px) {
+  /* 표제란을 두 단으로: 위는 연간 처리량, 아래는 나머지 셋 */
+  .hero-base {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'gauge'
-      '.'
-      'copy'
-      'spec';
-  }
-
-  .hero-gauge {
-    grid-area: gauge;
   }
 
   .hero-spec {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .hero-spec-cell:nth-child(3) {
-    border-left: 0;
-  }
-
-  .hero-spec-cell:nth-child(n + 3) {
     border-top: 1px solid var(--rule-c);
+  }
+
+  .hero-spec-cell {
+    padding-block: 12px 13px;
+  }
+
+  .hero-spec-cell:first-child {
+    border-left: 0;
   }
 }
 
 /* 폰 — 첫 화면에는 넷만 둔다: 제목, 한 문장, 버튼 하나, 연간 처리량 한 줄. 위쪽은 사진에 내준다.
- * 빠진 것(위치·연도, 둘째 문장, 처리 과정 링크, 기록 띠)은 바로 아래 회사·공정 섹션에 다 있다. */
+ * 빠진 것(위치·연도, 둘째 문장, 처리 과정 링크, 나머지 세 칸)은 바로 아래 회사·공정 섹션에 다 있다. */
 @media (max-width: 640px) {
   .hero-inner {
-    grid-template-rows: 1fr auto auto;
-    grid-template-areas:
-      '.'
-      'copy'
-      'gauge';
     padding-top: var(--header-h);
     padding-bottom: 22px;
   }
 
-  .hero-gauge {
-    justify-self: stretch;
+  .hero-base {
     margin-top: 28px;
+    border-width: 1px 0 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .hero-base.xmarks::before,
+  .hero-base.xmarks::after {
+    display: none;
   }
 
   .hero-meta,

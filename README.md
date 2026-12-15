@@ -38,7 +38,7 @@ app/
   fonts.css         @font-face — Pretendard·Plex Mono 는 자동 생성, 맨 끝 DSEG7 만 수기
   api/inquiry/      견적문의 수신 라우트
 components/
-  YearReadout       히어로의 연간 실적판 (모양은 styles/readout.css)
+  YearReadout       히어로 바닥 표제란의 연간 처리량 칸 (모양은 styles/readout.css)
   Hero · Company · Business · Process · Control · Proof · Esg · Inquiry · Visit · Footer
 lib/content.ts      모든 카피·수치 (문구 수정은 여기서)
 lib/images.ts       사진 크기 + blur placeholder (자동 생성)
@@ -51,9 +51,9 @@ public/images/      사진 10장 (webp)
 
 ### 디자인 원칙
 
-- **숫자판이 시그니처다.** 이 업종의 신뢰는 계량대에서 생긴다. 둘은 하는 일이 달라 얼굴도 다르다.
-  첫 화면(`.yr`)은 기록이다: 고딕 숫자, 가는 선, 열두 달이 쌓이는 계단. 계량 화면(`.rdo`)과 사진 속
-  계기판은 계기다: 금속 테두리, 어두운 창, 흰 세그먼트 숫자. 나사·유리 반사·빨간 LED 는 넣지 않는다.
+- **숫자판이 시그니처다.** 이 업종의 신뢰는 계량대에서 생긴다. 숫자는 로고 빨강, 얼굴은 하는 일에 따라 다르다.
+  첫 화면(`.yr`)은 기록이다: 바닥 표제란의 첫 칸에 앉은 고딕 숫자와 열두 달 계단. 계량 화면(`.rdo`)과 사진 속
+  계기판은 계기다: 금속 테두리, 어두운 창, 세그먼트 숫자. 나사·유리 반사는 넣지 않는다.
 - 색은 야드에서 가져왔다: 냉연 강판(`--steel`) · 아연 도금판(`--zinc`) · 브랜드 마크 파랑(`--jblue`).
 - 번호(01–04)는 실제 순서가 있는 곳(처리 과정)에만 단다. 목차·섹션 제목에는 달지 않는다.
 - 같은 사진을 두 번 쓰지 않는다. 운송 카드에 사진이 없는 이유다(트럭 사진은 처리 과정에서 쓴다).

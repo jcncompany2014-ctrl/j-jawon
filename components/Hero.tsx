@@ -8,24 +8,23 @@ import { HeroMedia } from './HeroMedia';
 import { YearReadout } from './YearReadout';
 
 /**
- * 첫 화면. 제목과 한 해 처리량 숫자판만 크게 말하고, 나머지는 조용한 기록지다.
+ * 첫 화면. 제목과 한 해 처리량만 크게 말하고, 나머지는 조용한 기록지다.
  *
- * 첫 장면은 한 덩어리로 약 2.2초 —
+ * 첫 장면은 한 덩어리로 약 2.4초 —
  *   0.0  사진(영상)이 어둠에서 걷히며 제자리로 내려앉는다
- *   0.2  제목이 줄 단위로 올라온다 / 0.6 설명 / 0.7 버튼 / 0.85 아래 기록 띠가 그어진다
- *   0.35 실적판: 숫자가 굴러 오르고 열두 달이 차례로 쌓인다(readout.css, 약 2.0초)
+ *   0.2  제목이 줄 단위로 올라온다 / 0.6 설명 / 0.7 버튼
+ *   0.5  바닥 표제란이 그어지고, 첫 칸의 숫자가 굴러 오르며 열두 달이 차례로 쌓인다(readout.css)
  * 도중에 스크롤하면 남은 순서를 건너뛰고 최종 상태로. 동작 줄이기면 처음부터 최종 상태.
  */
 
 // 첫 장면 시간표(초). 실적판의 시간표는 readout.css 의 --yr-d / --yr-t.
-const T = { meta: 0.12, title: 0.2, lede: 0.6, cta: 0.72, spec: 0.86 } as const;
+const T = { meta: 0.12, title: 0.2, lede: 0.6, cta: 0.72, base: 0.5 } as const;
 
-/** 회사가 적은 사실만. 이 띠는 숫자판 옆의 '기록'이다. */
+/** 회사가 적은 사실만. 연간 처리량은 같은 띠의 첫 칸(YearReadout)이 크게 말한다. */
 const SPEC = [
-  { k: 'CAPACITY', v: `연 ${COMPANY.annualTons.toLocaleString('ko-KR')} t` },
-  { k: 'FLEET', v: `직영 차량 ${COMPANY.vehicles}대+` },
-  { k: 'WEIGHING', v: '전량 전자계량' },
-  { k: 'SUPPLY', v: COMPANY.partner },
+  { k: '운송', v: `직영 차량 ${COMPANY.vehicles}대+` },
+  { k: '계량', v: '전량 전자계량' },
+  { k: '납품', v: COMPANY.partner },
 ] as const;
 
 type Lenis = { scrollTo: (t: string, o?: { offset?: number }) => void };
@@ -93,14 +92,6 @@ export function Hero() {
       <HeroMedia exitScale={exitScale} exitY={exitY} exitDim={exitDim} />
 
       <motion.div className="shell hero-inner" style={{ y: innerY, opacity: innerO }}>
-        <div
-          className="hero-gauge"
-          data-intro="rise"
-          style={{ '--d': '0.04s', '--dur': '0.8s', '--from': '14px' } as React.CSSProperties}
-        >
-          <YearReadout value={COMPANY.annualTons} label="연간 처리량" note="철스크랩·비철·폐기물 합산" />
-        </div>
-
         <div className="hero-copy">
           <p className="hero-meta figtag" {...rise(T.meta)}>
             <span>철스크랩 · 비철금속 · 폐기물</span>
@@ -138,26 +129,29 @@ export function Hero() {
           </div>
         </div>
 
-        {/* 도면의 표제란처럼 — 1px 칸, 바깥 모서리에만 십자. */}
-        <dl className="hero-spec xmarks" data-intro="draw" style={{ '--d': `${T.spec}s` } as React.CSSProperties}>
-          {SPEC.map((s, i) => (
-            <div
-              key={s.k}
-              className="hero-spec-cell"
-              data-intro="rise"
-              style={
-                {
-                  '--d': `${(T.spec + 0.14 + i * 0.07).toFixed(2)}s`,
-                  '--dur': '0.7s',
-                  '--from': '10px',
-                } as React.CSSProperties
-              }
-            >
-              <dt className="figtag">{s.k}</dt>
-              <dd className="num">{s.v}</dd>
-            </div>
-          ))}
-        </dl>
+        {/* 바닥 표제란: 첫 칸이 연간 처리량, 나머지가 기록. 한 테두리 안에 둬서 어느 것도 떠 있지 않게. */}
+        <div className="hero-base xmarks" data-intro="draw" style={{ '--d': `${T.base}s` } as React.CSSProperties}>
+          <YearReadout value={COMPANY.annualTons} label="연간 처리량" note="철스크랩·비철·폐기물 합산" />
+          <dl className="hero-spec">
+            {SPEC.map((s, i) => (
+              <div
+                key={s.k}
+                className="hero-spec-cell"
+                data-intro="rise"
+                style={
+                  {
+                    '--d': `${(T.base + 0.3 + i * 0.07).toFixed(2)}s`,
+                    '--dur': '0.7s',
+                    '--from': '10px',
+                  } as React.CSSProperties
+                }
+              >
+                <dt>{s.k}</dt>
+                <dd className="num">{s.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </motion.div>
     </section>
   );

@@ -5,7 +5,7 @@
  * 제이자원 — 디자인 토큰
  *
  * 색은 야드에서 가져왔다. 냉연 강판의 어두운 청회색(steel), 아연 도금판의 밝은 회색
- * (zinc), 브랜드 마크의 파랑(jblue). 계량 화면은 어두운 창(screen)에 흰 세그먼트 숫자를 쓴다.
+ * (zinc), 브랜드 마크의 파랑(jblue). 계량 화면은 어두운 창(screen)에 빨간 세그먼트 숫자를 쓴다.
  */
 :root {
   --steel: #121a21;
@@ -36,11 +36,15 @@
   /* 어두운 화면 위에서 쓰는 같은 파랑(막대·점) */
   --jblue-lit: #4a9ae6;
 
+  /* 로고 타원의 빨강 — 숫자판 전용. 어두운 바탕에서는 조금 밝힌 값을 쓴다 */
+  --jred: #ed1c24;
+  --jred-lit: #ff3a3d;
+
   /* 계기 창 — 계량 화면과 사진 속 계기판이 같이 쓴다 */
   --screen: #07101a;
-  --lit: #f2f7fc;
-  --lit-glow: rgba(140, 195, 255, 0.42);
-  --unlit: rgba(200, 225, 255, 0.05);
+  --lit: var(--jred-lit);
+  --lit-glow: rgba(255, 58, 61, 0.4);
+  --unlit: rgba(255, 110, 105, 0.07);
 
   --sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
   --mono: 'IBM Plex Mono', 'Pretendard Variable', Pretendard, ui-monospace, monospace;

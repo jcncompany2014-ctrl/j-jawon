@@ -1,76 +1,74 @@
-/*  숫자판 둘 — 하는 일이 달라서 얼굴도 다르다.
+/*  숫자판 둘 — 하는 일이 달라서 얼굴도 다르다. 숫자는 둘 다 로고 빨강.
  *
- *  .yr   첫 화면의 연간 실적판. 기계가 아니라 기록이다: 고딕 숫자, 히어로 기록 띠와 같은 가는 선,
- *        열두 달이 쌓여 그 숫자가 되는 계단.
- *  .rdo  처리 과정의 계량 화면. 이쪽은 진짜 계기다: 얇은 금속 테두리, 안으로 들어간 창, 흰 세그먼트 숫자.
+ *  .yr   첫 화면 바닥 표제란의 첫 칸. 기계가 아니라 기록이다: 고딕 숫자와, 열두 달이 쌓여 그 숫자가 되는 계단.
+ *        판·테두리는 없다 — 표제란(hero.css 의 .hero-base)의 칸이 자리를 잡아 준다.
+ *  .rdo  처리 과정의 계량 화면. 이쪽은 진짜 계기다: 얇은 금속 테두리, 안으로 들어간 창, 세그먼트 숫자.
  *        사진 속 계기판(process.css 의 .pw-screen)이 같은 창·같은 숫자를 쓴다.
  *
- *  나사·유리 반사·빨간 LED 는 어느 쪽에도 넣지 않는다. 막대는 값일 때만 그린다.  */
+ *  나사·유리 반사는 어느 쪽에도 넣지 않는다. 막대는 값일 때만 그린다.  */
 
 /* ─── 첫 화면: 연간 실적판 ────────────────────────────────────────── */
 
 .yr {
-  --digit: clamp(54px, min(5.7vw, 10svh), 94px);
-  --yr-h: clamp(48px, 8.4svh, 78px);
-  /* 숫자가 굴러 오르고 열두 달이 쌓이는 시간표 — 제목이 올라오는 동안 함께 */
-  --yr-d: 0.35s;
-  --yr-t: 1.7s;
-  position: relative;
+  --digit: clamp(46px, min(4.7vw, 9svh), 80px);
+  /* 숫자가 굴러 오르고 열두 달이 쌓이는 시간표 — 표제란이 그어지는 동안 */
+  --yr-d: 0.6s;
+  --yr-t: 1.5s;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 clamp(20px, 2.2vw, 36px);
   margin: 0;
-  padding: 18px 22px 16px;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(8, 14, 21, 0.6);
-  -webkit-backdrop-filter: blur(10px) saturate(1.1);
-  backdrop-filter: blur(10px) saturate(1.1);
+  padding: 16px clamp(16px, 1.6vw, 22px) 14px;
 }
 
-.yr-head,
-.yr-foot {
+.yr-head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 24px;
-  margin: 0;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.yr-label {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.yr-note,
+.yr-foot {
   font-size: 13px;
   line-height: 1.4;
   letter-spacing: -0.005em;
   font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.74);
-}
-
-.yr-label {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #fff;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .yr-value {
   display: flex;
   align-items: baseline;
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   font-size: var(--digit);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  color: var(--jred-lit);
 }
 
 .yr-unit {
   margin-left: 0.2em;
   font-size: 0.38em;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
-  color: rgba(255, 255, 255, 0.74);
+  color: #fff;
 }
 
-/* 빛 번짐은 filter 로 — text-shadow 는 한 자리 창의 가장자리에서 잘린다 */
 .yr-roll {
   display: flex;
   align-items: baseline;
-  filter: drop-shadow(0 0 16px rgba(140, 195, 255, 0.3));
 }
 
 /* 한 자리 창. 위아래를 살짝 흐려 숫자가 굴러가는 것처럼 보인다. */
@@ -100,19 +98,33 @@
   }
 }
 
-/* 열두 달이 쌓이는 계단. 한 칸 = 한 달 평균, n 번째 기둥 = n 달치 누적. 마지막 기둥이 위의 숫자다. */
+/* 열두 달이 쌓이는 계단. 한 칸 = 한 달 평균, n 번째 기둥 = n 달치 누적. 마지막 기둥이 왼쪽의 숫자다. */
+.yr-months {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .yr-stack {
+  flex: 1;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   gap: 3px;
-  height: var(--yr-h);
-  margin: 14px 0 9px;
+  min-height: 40px;
+}
+
+.yr-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 7px 0 0;
+  white-space: nowrap;
 }
 
 .yr-stack i {
   --row: calc(100% / 12);
   position: relative;
-  background: rgba(200, 225, 255, 0.09);
+  background: rgba(255, 255, 255, 0.09);
   -webkit-mask-image: repeating-linear-gradient(to top, #000 0 calc(var(--row) - 1.5px), transparent calc(var(--row) - 1.5px) var(--row));
   mask-image: repeating-linear-gradient(to top, #000 0 calc(var(--row) - 1.5px), transparent calc(var(--row) - 1.5px) var(--row));
 }
@@ -121,13 +133,15 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--jblue-lit);
+  background: var(--jred);
+  opacity: 0.62;
   clip-path: inset(calc(100% - (var(--i) + 1) * 100% / 12) 0 0 0);
   animation: yr-grow 0.5s var(--ease-out) calc(var(--yr-d) + var(--i) * 0.09s) backwards;
 }
 
 .yr-stack i:last-child::before {
-  background: #fff;
+  background: var(--jred-lit);
+  opacity: 1;
 }
 
 @keyframes yr-grow {
@@ -322,23 +336,22 @@
 /* ─── 폰 ──────────────────────────────────────────────────────────── */
 
 @media (max-width: 640px) {
-  /* 폰: 판을 걷고 한 줄로 — 이름은 왼쪽, 숫자는 오른쪽 */
+  /* 폰: 한 줄로 — 이름은 왼쪽, 숫자는 오른쪽 */
   .yr {
     --digit: clamp(34px, 10.4vw, 44px);
+    display: block;
+    padding: 16px 0 0;
+  }
+
+  .yr-main {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
-    padding: 16px 0 0;
-    border-width: 1px 0 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 
-  .yr-head span + span,
-  .yr-stack,
-  .yr-foot {
+  .yr-note,
+  .yr-months {
     display: none;
   }
 
