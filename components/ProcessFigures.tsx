@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { motion, useTransform, type MotionValue } from 'motion/react';
 import * as IMG from '@/lib/images';
+import { showKg } from './ProcessRecord';
 
 /**
  * 사진 위에 그리는 도면 — 계량(02)과 가공(03) 단계의 "사진이 기록이 되는 순간".
@@ -28,24 +29,39 @@ const LEADERS = [
 ] as const;
 
 /**
- * 계량대 사진 → 선화. scan(0–1)이 위에서 아래로 훑으며 선화를 드러내고, 표시기 칸에는
- * 사진 속 그 숫자(24380)를 7세그먼트로 다시 켠다 — 그림이 되어도 숫자만은 남는다.
- * marks 세 개가 GROSS · TARE · NET 지시선을 차례로 긋는다.
+ * 사진 속 계기판 화면. 네 모서리는 사진·선화에서 잰 안쪽 창이고, 숫자는 그 창의 기울기에 맞춰
+ * 눕혀 한가운데에 둔다(가로변이 오른쪽으로 갈수록 올라간다). 수평으로 얹으면 어긋나 보인다.
+ */
+const SCREEN = { tl: [1494, 249], tr: [1930, 200], br: [1932, 367], bl: [1496, 400] } as const;
+const SCREEN_PTS = [SCREEN.tl, SCREEN.tr, SCREEN.br, SCREEN.bl].map((p) => p.join(',')).join(' ');
+const SCREEN_MATRIX = (() => {
+  const { tl, tr, br, bl } = SCREEN;
+  const mid = (i: 0 | 1) => (tl[i] + tr[i] + br[i] + bl[i]) / 4;
+  const ux = (tr[0] + br[0] - tl[0] - bl[0]) / 2;
+  const uy = (tr[1] + br[1] - tl[1] - bl[1]) / 2;
+  return `matrix(1 ${(uy / ux).toFixed(4)} 0 1 ${mid(0)} ${mid(1)})`;
+})();
+
+/**
+ * 계량대 사진 → 선화. scan(0–1)이 위에서 아래로 훑으며 선화를 드러낸다. 계기판은 사진일 때나
+ * 선화일 때나 켜져 있고, 옆의 계량 화면과 같은 값(reading)을 읽는다.
+ * marks 세 개가 총중량 · 공차중량 · 실중량 지시선을 차례로 긋는다.
  */
 export function WeighOverlay({
   scan,
   marks,
+  reading,
   sizes,
 }: {
   scan: MotionValue<number>;
+  reading: MotionValue<number>;
   marks: readonly [MotionValue<number>, MotionValue<number>, MotionValue<number>];
   sizes: string;
 }) {
   const artClip = useTransform(scan, (v) => `inset(0% 0% ${(100 - v * 100).toFixed(2)}% 0%)`);
   const scanY = useTransform(scan, (v) => `${(v * 100).toFixed(2)}%`);
   const scanO = useTransform(scan, [0, 0.03, 0.96, 1], [0, 1, 1, 0]);
-  // 훑는 선이 표시기 칸(사진 높이의 12–32%)을 지날 때 숫자가 켜진다.
-  const digitsO = useTransform(scan, [0.2, 0.3], [0, 1]);
+  const shown = useTransform(reading, showKg);
 
   return (
     <div className="pw" aria-hidden="true">
@@ -61,12 +77,12 @@ export function WeighOverlay({
       )}
 
       <svg className="pw-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
-        {LINE_SRC && (
-          <motion.g style={{ opacity: digitsO }}>
-            <text className="pw-ghost" x="1905" y="362" textAnchor="end">88888</text>
-            <text className="pw-digits" x="1905" y="362" textAnchor="end">24380</text>
-          </motion.g>
-        )}
+        <polygon className="pw-screen" points={SCREEN_PTS} />
+        {/* y 33 = 숫자 높이(92 × 0.71)의 절반 — 화면 한가운데 */}
+        <text className="pw-digits" transform={SCREEN_MATRIX} x="0" y="33" textAnchor="middle">
+          <motion.tspan>{shown}</motion.tspan>
+          <tspan className="pw-unit" dx="10">kg</tspan>
+        </text>
         {LEADERS.map((l, i) => (
           <Leader key={l.key} d={l.d} dot={l.dot} progress={marks[i]} />
         ))}
@@ -98,8 +114,8 @@ function LeaderLabel({ l, progress }: { l: (typeof LEADERS)[number]; progress: M
       : { left: px(l.end[0]), top: `calc(${py(l.end[1])} + 4px)` };
   return (
     <motion.span className={`pw-label is-${l.key} is-${l.side}`} style={{ ...style, opacity: o }}>
-      <b>{l.en}</b>
-      <span>{l.ko}</span>
+      <b>{l.ko}</b>
+      <span>{l.en}</span>
     </motion.span>
   );
 }

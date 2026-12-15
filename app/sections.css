@@ -1,5 +1,6 @@
 /* 섹션별 스타일은 app/styles/ 에 나눠 둔다. 섹션 하나 = 파일 하나. */
 @import './styles/header.css';
+@import './styles/readout.css';
 @import './styles/hero.css';
 @import './styles/company.css';
 @import './styles/business.css';

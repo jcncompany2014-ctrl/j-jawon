@@ -20,7 +20,7 @@ import { LOAD, ProcessScale, ProcessTicket, TICKET, TICKET_TEXT, type ScalePhase
  * 처리 과정 — 넓은 화면(1024px 이상, 동작 줄이기 꺼짐)용 고정 스크롤판.
  *
  * 짐 한 차를 따라간다. 화면은 세 칸이다: 왼쪽은 단계 목록(이야기), 가운데는 사진(현장),
- * 오른쪽은 계량 표시기와 계량증명서(기록). 스크롤은 브라우저 것 그대로 쓰고(sticky),
+ * 오른쪽은 계량 화면과 계량증명서(기록). 스크롤은 브라우저 것 그대로 쓰고(sticky),
  * 진행률로 단계·숫자·도면을 정한다. 휠을 가로채지 않는다.
  */
 
@@ -31,7 +31,7 @@ const stepAt = (v: number) => (v >= START[3] ? 3 : v >= START[2] ? 2 : v >= STAR
 const FOCUS = [0.1, 0.54, 0.72, 0.95];
 // 계량증명서가 한 줄씩 찍히는 지점: 입차 시각 / 총중량 / 공차중량 / 실중량 / 등급 판정 / 출하처
 const STAMP = [0.05, 0.31, 0.42, 0.5, 0.67, 0.85];
-// 표시기가 읽는 값이 바뀌는 지점: 0 → 총중량 → 공차중량 → 실중량
+// 계량 화면이 읽는 값이 바뀌는 지점: 0 → 총중량 → 공차중량 → 실중량
 const READ = [0.235, 0.385, 0.46] as const;
 const phaseAt = (v: number): ScalePhase =>
   v < READ[0] ? 'zero' : v < READ[1] ? 'gross' : v < READ[2] ? 'tare' : 'net';
@@ -50,9 +50,9 @@ export function ProcessPinned() {
   const [phase, setPhase] = useState<ScalePhase>('zero');
   const [stable, setStable] = useState(false);
 
-  // 표시기: 스크롤이 목표값을 정하고, 스프링이 실제 저울처럼 넘쳤다가 출렁이며 멈춘다.
+  // 계량 화면: 스크롤이 목표값을 정하고, 스프링이 넘치지 않고 따라가 멈춘다.
   const target = useTransform(p, (v) => VALUE[phaseAt(v)]);
-  const reading = useSpring(target, { stiffness: 150, damping: 13, mass: 1 });
+  const reading = useSpring(target, { stiffness: 120, damping: 24, mass: 1 });
 
   useMotionValueEvent(p, 'change', (v) => {
     setActive(stepAt(v));
@@ -64,7 +64,7 @@ export function ProcessPinned() {
     setStable(t > 0 && Math.abs(v - t) < 12 && Math.abs(reading.getVelocity()) < 60);
   });
 
-  // 02 계량: 사진 → 선화, 그리고 GROSS · TARE · NET 지시선
+  // 02 계량: 사진 → 선화, 그리고 총중량 · 공차중량 · 실중량 지시선
   const scan = useTransform(p, [0.255, 0.34], [0, 1]);
   const mGross = useTransform(p, [0.3, 0.35], [0, 1]);
   const mTare = useTransform(p, [0.39, 0.435], [0, 1]);
@@ -96,9 +96,6 @@ export function ProcessPinned() {
   };
 
   const s = PROCESS[active];
-  // 02 의 칩은 표시기가 실중량에서 멈춘 뒤에야 STABLE 을 말한다 — 그 전엔 계량 중.
-  const chip = active === 1 && phase !== 'net' ? `계량 중 · ${phase === 'tare' ? 'TARE' : 'GROSS'}` : s.chip;
-  const chipKey = active === 1 && phase !== 'net' ? `1-${phase}` : String(active);
 
   return (
     <div className="pp-track" ref={trackRef}>
@@ -168,25 +165,28 @@ export function ProcessPinned() {
                       blurDataURL={PHOTOS[st.key].blurDataURL}
                       style={{ objectFit: 'cover' }}
                     />
-                    {i === 1 && <WeighOverlay scan={scan} marks={[mGross, mTare, mNet]} sizes={SIZES} />}
+                    {i === 1 && <WeighOverlay scan={scan} marks={[mGross, mTare, mNet]} reading={reading} sizes={SIZES} />}
                     {i === 2 && <GradeTags reveal={grade} />}
                   </motion.div>
                 </motion.div>
               ))}
 
               <div className="pp-hud">
+                {/* 계량(02)에서는 칩을 뺀다 — 사진 속 계기판이 같은 값을 말하고, 칩이 그 자리를 덮는다 */}
                 <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span
-                    key={chipKey}
-                    className="pp-chip mono"
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 8 }}
-                    transition={{ duration: 0.4, ease: EASE }}
-                  >
-                    <i />
-                    {chip}
-                  </motion.span>
+                  {active !== 1 && (
+                    <motion.span
+                      key={active}
+                      className="pp-chip mono"
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 8 }}
+                      transition={{ duration: 0.4, ease: EASE }}
+                    >
+                      <i />
+                      {s.chip}
+                    </motion.span>
+                  )}
                 </AnimatePresence>
               </div>
             </div>

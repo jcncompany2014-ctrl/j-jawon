@@ -6,9 +6,9 @@ import { EASE_OUT } from './motion-primitives';
 /**
  * 처리 과정의 "기록" 쪽 — 한 대의 트럭이 남기는 숫자.
  *
- * 이 섹션은 짐 한 차(예시)를 따라간다. 계량 표시기(작은 7세그먼트)는 그 차가 저울에 올라가면
+ * 이 섹션은 짐 한 차(예시)를 따라간다. 계량 화면은 그 차가 저울에 올라가면
  * 총중량 → 공차중량 → 실중량을 차례로 읽고, 옆의 계량증명서는 단계마다 한 줄씩 찍힌다.
- * 숫자는 모두 예시이며 화면에도 그렇게 적는다. 계량대 사진 속 표시기 값(24380)과 맞췄다.
+ * 숫자는 모두 예시이며 화면에도 그렇게 적는다. 계량대 사진 속 계기판도 같은 값을 함께 읽는다.
  */
 export const LOAD = {
   plate: '인천90가33··',
@@ -36,10 +36,20 @@ export const TICKET_TEXT = `예시 계량증명서 — ${TICKET.map((l) => `${l.
 
 export type ScalePhase = 'zero' | 'gross' | 'tare' | 'net';
 
+/** 계량대 눈금(20 kg 단위)으로 끊은 표시값. 계량 화면과 사진 속 계기판이 같이 쓴다. */
+export const showKg = (v: number) => (Math.max(0, Math.round(v / 20)) * 20).toLocaleString('ko-KR');
+
+const PHASES: readonly { key: ScalePhase; name: string; foot: string }[] = [
+  { key: 'gross', name: '총중량', foot: '차와 짐을 함께 잰 무게' },
+  { key: 'tare', name: '공차중량', foot: '짐을 내린 빈 차 무게' },
+  { key: 'net', name: '실중량', foot: `${LOAD.gross.toLocaleString('ko-KR')} − ${LOAD.tare.toLocaleString('ko-KR')}` },
+];
+const TARE_SHARE = `${((LOAD.tare / LOAD.gross) * 100).toFixed(2)}%`;
+
 /**
- * 작은 계량 표시기. 히어로의 큰 표시기와 같은 말투(DSEG 숫자, 꺼진 88888 유령, 램프)지만
- * 숫자는 밖에서 받은 motion value 를 그대로 그린다 — 리렌더 없이 스크롤·스프링을 따라간다.
- * 눈금은 20 kg 단위(실제 계량대 눈금)로 반올림한다.
+ * 계량 화면. 첫 화면의 숫자판과 같은 얼굴(readout.css)이고, 숫자와 막대는 밖에서 받은
+ * motion value 를 그대로 그린다 — 리렌더 없이 스크롤·스프링을 따라간다.
+ * 막대 전체가 총중량이다. 빈 차 무게를 덜어 내고 남는 파란 부분이 실중량.
  */
 export function ProcessScale({
   reading,
@@ -50,29 +60,31 @@ export function ProcessScale({
   phase: ScalePhase;
   stable: boolean;
 }) {
-  // DSEG 에서 '!' 는 숫자 한 칸 너비의 빈칸 — 실제 계기처럼 앞자리 0을 끈다.
-  const lit = useTransform(reading, (v) => {
-    const n = Math.min(99_999, Math.max(0, Math.round(v / 20) * 20));
-    return String(n).padStart(5, '!');
-  });
+  const shown = useTransform(reading, showKg);
+  const run = useTransform(reading, (v) => Math.min(1, Math.max(0, v / LOAD.gross)));
+  const state = phase === 'zero' ? '대기' : stable ? '안정' : '계량 중';
 
   return (
-    <div className="pscale" aria-hidden="true">
-      <div className="pscale-lamps mono">
-        {(['gross', 'tare', 'net'] as const).map((l) => (
-          <span key={l} className={phase === l ? 'is-on' : undefined}>
-            {l.toUpperCase()}
+    <div className="rdo rdo-scale" aria-hidden="true">
+      <div className="rdo-tabs">
+        {PHASES.map((p) => (
+          <span key={p.key} className={phase === p.key ? 'is-on' : undefined}>
+            {p.name}
           </span>
         ))}
-        <span className={stable ? 'is-on is-stable' : undefined}>STABLE</span>
+        <span className={`rdo-state${stable ? ' is-on' : ''}`}>{state}</span>
       </div>
-      <div className="pscale-window">
-        <span className="pscale-digits">
-          <span className="pscale-ghost">88888</span>
-          <motion.span className="pscale-lit">{lit}</motion.span>
+      <p className="rdo-value">
+        <motion.span>{shown}</motion.span>
+        <span className="rdo-unit">kg</span>
+      </p>
+      <div className="rdo-bar" data-phase={phase} style={{ '--tare': TARE_SHARE } as React.CSSProperties}>
+        <span className="rdo-bar-tare" />
+        <span className="rdo-bar-run">
+          <motion.span style={{ scaleX: run }} />
         </span>
-        <span className="pscale-unit mono">kg</span>
       </div>
+      <p className="rdo-foot">{PHASES.find((p) => p.key === phase)?.foot ?? '차를 기다리는 중'}</p>
     </div>
   );
 }
@@ -99,7 +111,7 @@ export function ProcessTicket({
       </div>
       <p className="pticket-meta mono">
         <span>{LOAD.plate}</span>
-        <span>J-SCALE 01</span>
+        <span>계량대 01</span>
       </p>
       <dl className="pticket-rows">
         {TICKET.map((l, i) => {

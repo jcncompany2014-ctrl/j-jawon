@@ -35,14 +35,14 @@ app/
   page.tsx          섹션 조립 (구매 담당자가 묻는 순서)
   globals.css       디자인 토큰 · 버튼 · 공통 골격
   sections.css      섹션별 스타일
-  fonts.css         @font-face — Pretendard·Plex Mono 는 자동 생성, 맨 끝 DSEG7 만 수기
+  fonts.css         @font-face — Pretendard·Plex Mono (자동 생성)
   api/inquiry/      견적문의 수신 라우트
 components/
-  WeighIndicator    히어로의 계량 표시기 — 이 사이트의 시그니처
+  YearReadout       히어로의 연간 처리량 숫자판 (모양은 styles/readout.css)
   Hero · Company · Business · Process · Control · Proof · Esg · Inquiry · Visit · Footer
 lib/content.ts      모든 카피·수치 (문구 수정은 여기서)
 lib/images.ts       사진 크기 + blur placeholder (자동 생성)
-public/fonts/       Pretendard Variable · IBM Plex Mono · DSEG7 (계기 숫자, SIL OFL)
+public/fonts/       Pretendard Variable · IBM Plex Mono
 public/images/      사진 10장 (webp)
 ```
 
@@ -51,8 +51,9 @@ public/images/      사진 10장 (webp)
 
 ### 디자인 원칙
 
-- **계량 표시기가 시그니처다.** 이 업종의 신뢰는 계량대에서 생긴다. LED 빨강(`--led`)은
-  계기 안에서만 쓴다 — 버튼·강조에 번지면 계기가 계기로 안 읽힌다.
+- **숫자판이 시그니처다.** 이 업종의 신뢰는 계량대에서 생긴다. 첫 화면·계량 화면·사진 속 계기판이
+  같은 얼굴(`--screen` 남색 화면, 흰 고딕 숫자)을 쓴다. 나사·유리·LED 같은 실물 흉내는 넣지 않고,
+  막대는 값일 때만 그린다(열두 달 / 총중량 − 빈 차 = 실중량).
 - 색은 야드에서 가져왔다: 냉연 강판(`--steel`) · 아연 도금판(`--zinc`) · 브랜드 마크 파랑(`--jblue`).
 - 번호(01–04)는 실제 순서가 있는 곳(처리 과정)에만 단다. 목차·섹션 제목에는 달지 않는다.
 - 같은 사진을 두 번 쓰지 않는다. 운송 카드에 사진이 없는 이유다(트럭 사진은 처리 과정에서 쓴다).

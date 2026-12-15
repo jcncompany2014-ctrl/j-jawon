@@ -5,22 +5,22 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { COMPANY } from '@/lib/content';
 import { RevealText } from './motion-primitives';
 import { HeroMedia } from './HeroMedia';
-import { WeighIndicator } from './WeighIndicator';
+import { YearReadout } from './YearReadout';
 
 /**
- * 첫 화면. 계기(계량 표시기) 하나만 크게 말하고, 나머지는 조용한 기록지다.
+ * 첫 화면. 제목과 한 해 처리량 숫자판만 크게 말하고, 나머지는 조용한 기록지다.
  *
  * 첫 장면은 한 덩어리로 약 2.2초 —
  *   0.0  사진(영상)이 어둠에서 걷히며 제자리로 내려앉는다
  *   0.2  제목이 줄 단위로 올라온다 / 0.6 설명 / 0.7 버튼 / 0.85 아래 기록 띠가 그어진다
- *   0.3  계기에 전원: 888888 자기진단 → 공백 → 계량(스프링으로 출렁임) → STABLE(약 2.1초)
+ *   0.35 숫자판: 숫자가 굴러 올라가고 열두 달 막대가 차례로 찬다(readout.css, 약 2.0초)
  * 도중에 스크롤하면 남은 순서를 건너뛰고 최종 상태로. 동작 줄이기면 처음부터 최종 상태.
  */
 
-// 첫 장면 시간표(초). 계기 전원은 WeighIndicator 가 이어받는다.
-const T = { power: 0.3, meta: 0.12, title: 0.2, lede: 0.6, cta: 0.72, spec: 0.86 } as const;
+// 첫 장면 시간표(초). 숫자판의 시간표는 readout.css 의 --roll-d / --roll-t.
+const T = { meta: 0.12, title: 0.2, lede: 0.6, cta: 0.72, spec: 0.86 } as const;
 
-/** 회사가 적은 사실만. 이 띠는 계기 옆의 '기록'이다. */
+/** 회사가 적은 사실만. 이 띠는 숫자판 옆의 '기록'이다. */
 const SPEC = [
   { k: 'CAPACITY', v: `연 ${COMPANY.annualTons.toLocaleString('ko-KR')} t` },
   { k: 'FLEET', v: `직영 차량 ${COMPANY.vehicles}대+` },
@@ -38,14 +38,7 @@ function smoothAnchor(e: React.MouseEvent<HTMLAnchorElement>) {
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const [power, setPower] = useState(false);
   const [skip, setSkip] = useState(false);
-
-  // 계기 전원은 사진이 걷히기 시작한 뒤에.
-  useEffect(() => {
-    const t = window.setTimeout(() => setPower(true), reduced ? 0 : T.power * 1000);
-    return () => window.clearTimeout(t);
-  }, [reduced]);
 
   // 첫 장면 도중 사용자가 스크롤(휠·터치·키)하면 남은 순서를 건너뛴다. 스크롤을 막지는 않는다.
   useEffect(() => {
@@ -105,14 +98,7 @@ export function Hero() {
           data-intro="rise"
           style={{ '--d': '0.04s', '--dur': '0.8s', '--from': '14px' } as React.CSSProperties}
         >
-          <WeighIndicator
-            value={COMPANY.annualTons}
-            unit="t"
-            label="연간 처리량"
-            caption="철스크랩·비철·폐기물 합산"
-            power={power}
-            skip={skip}
-          />
+          <YearReadout value={COMPANY.annualTons} label="연간 처리량" note="철스크랩·비철·폐기물 합산" />
         </div>
 
         <div className="hero-copy">

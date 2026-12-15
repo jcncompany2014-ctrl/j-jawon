@@ -108,14 +108,18 @@ function StackStep({ i }: { i: number }) {
             blurDataURL={PHOTOS[s.key].blurDataURL}
             style={{ objectFit: 'cover' }}
           />
-          {i === 1 && <WeighOverlay scan={scan} marks={[m1, m2, m3]} sizes="(min-width: 1024px) 50vw, 100vw" />}
+          {i === 1 && (
+            <WeighOverlay scan={scan} marks={[m1, m2, m3]} reading={net} sizes="(min-width: 1024px) 50vw, 100vw" />
+          )}
           {i === 2 && <GradeTags reveal={grade} />}
         </div>
-        {/* 상태 칩 — 폰에서는 사진 속 표시기를 가리지 않게 사진 아래에 붙인다 */}
-        <span className="pp-chip ps-chip mono">
-          <i />
-          {s.chip}
-        </span>
+        {/* 상태 칩 — 사진 아래에 붙인다. 계량(02)은 바로 아래 계량 화면이 같은 값을 말하므로 뺀다 */}
+        {i !== 1 && (
+          <span className="pp-chip ps-chip mono">
+            <i />
+            {s.chip}
+          </span>
+        )}
         {i === 1 && (
           <div className="ps-record">
             <ProcessScale reading={net} phase="net" stable />

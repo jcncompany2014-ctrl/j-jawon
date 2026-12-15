@@ -1,0 +1,274 @@
+/*  숫자판 — 첫 화면(연간 처리량)과 처리 과정(계량 화면)이 같은 얼굴을 쓴다.
+ *
+ *  짙은 남색 화면, 흰 고딕 숫자, 로고 파랑 하나. 실물 흉내(나사·유리·LED 번짐)는 넣지 않는다.
+ *  막대는 장식이 아니라 값이다: 첫 화면은 열두 달, 계량 화면은 총중량에서 빈 차를 뺀 나머지.  */
+
+.rdo {
+  --digit: 44px;
+  margin: 0;
+  color: #fff;
+  background: var(--screen);
+  border-radius: 6px;
+}
+
+.rdo-value {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--digit);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rdo-unit {
+  margin-left: 0.22em;
+  font-size: 0.4em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.rdo-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ─── 첫 화면: 연간 처리량 ────────────────────────────────────────── */
+
+.rdo-year {
+  --digit: clamp(60px, min(6.2vw, 11svh), 100px);
+  /* 굴러가는 시간표 — 히어로 제목이 올라오는 동안 함께 */
+  --roll-d: 0.35s;
+  --roll-t: 1.7s;
+  padding: 20px 24px 18px;
+  background: rgba(10, 22, 35, 0.8);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.rdo-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  line-height: 1.4;
+}
+
+.rdo-label {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.rdo-note {
+  font-size: 13px;
+  letter-spacing: -0.005em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.rdo-year .rdo-value {
+  margin-top: 14px;
+  letter-spacing: -0.045em;
+}
+
+.rdo-roll {
+  display: flex;
+  align-items: baseline;
+}
+
+/* 한 자리 창. 위아래를 살짝 흐려 숫자가 화면 안에서 굴러가는 것처럼 보인다. */
+.rdo-digit {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+}
+
+.rdo-strip {
+  display: block;
+  transform: translateY(calc(var(--n) * -1em));
+  animation: rdo-roll var(--roll-t) cubic-bezier(0.16, 1, 0.3, 1) calc(var(--roll-d) + var(--p) * 0.06s) backwards;
+}
+
+.rdo-strip::before {
+  content: attr(data-strip);
+  display: block;
+  white-space: pre;
+}
+
+@keyframes rdo-roll {
+  from {
+    transform: translateY(0);
+  }
+}
+
+.rdo-months {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  margin: 16px 0 10px;
+}
+
+.rdo-months i {
+  position: relative;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.rdo-months i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--jblue-lit);
+  transform-origin: left;
+  animation: rdo-fill 0.28s linear calc(var(--roll-d) + var(--i) * 0.085s) backwards;
+}
+
+@keyframes rdo-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.hero.is-skip .rdo-strip,
+.hero.is-skip .rdo-months i::before {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdo-strip,
+  .rdo-months i::before {
+    animation: none;
+  }
+}
+
+/* ─── 처리 과정: 계량 화면 ────────────────────────────────────────── */
+
+.rdo-scale {
+  --digit: clamp(36px, 3.1vw, 46px);
+  position: relative;
+  z-index: 1;
+  padding: 14px 16px;
+  box-shadow: 0 18px 40px -20px rgba(8, 18, 30, 0.6);
+}
+
+.rdo-tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  /* 꺼진 이름도 읽히게(화면 바탕 4.5:1) */
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.rdo-tabs span {
+  transition: color 0.2s linear;
+}
+
+.rdo-tabs .is-on {
+  color: #fff;
+}
+
+.rdo-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.rdo-state::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  transition: background 0.2s linear;
+}
+
+.rdo-state.is-on::before {
+  background: var(--jblue-lit);
+}
+
+.rdo-scale .rdo-value {
+  margin-top: 10px;
+}
+
+/* 막대 전체 = 총중량. 빈 차 무게를 덜어 내면 남는 파란 부분이 실중량이다. */
+.rdo-bar {
+  position: relative;
+  height: 6px;
+  margin: 12px 0 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.rdo-bar-tare {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--tare);
+  border-right: 2px solid var(--screen);
+  background: rgba(255, 255, 255, 0.42);
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+
+.rdo-bar-run {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.rdo-bar-run span {
+  position: absolute;
+  inset: 0;
+  background: var(--jblue-lit);
+  transform-origin: left;
+}
+
+.rdo-bar[data-phase='net'] .rdo-bar-tare {
+  opacity: 1;
+}
+
+.rdo-bar[data-phase='net'] .rdo-bar-run {
+  transform: translateX(var(--tare));
+}
+
+/* ─── 폰 ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .rdo-year {
+    --digit: clamp(52px, 16.4vw, 68px);
+    width: 100%;
+    padding: 14px 16px 13px;
+  }
+
+  .rdo-year .rdo-value {
+    margin-top: 8px;
+  }
+
+  .rdo-months {
+    margin: 12px 0 8px;
+  }
+
+  .rdo-scale {
+    --digit: 44px;
+  }
+}
