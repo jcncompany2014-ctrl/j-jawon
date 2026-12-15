@@ -309,14 +309,29 @@
   }
 }
 
+/* 폰 — 첫 화면에는 넷만 둔다: 제목, 한 문장, 버튼 하나, 연간 처리량 한 줄. 위쪽은 사진에 내준다.
+ * 빠진 것(위치·연도, 둘째 문장, 처리 과정 링크, 기록 띠)은 바로 아래 회사·공정 섹션에 다 있다. */
 @media (max-width: 640px) {
   .hero-inner {
-    padding-top: calc(var(--header-h) + 12px);
-    padding-bottom: 16px;
+    grid-template-rows: 1fr auto auto;
+    grid-template-areas:
+      '.'
+      'copy'
+      'gauge';
+    padding-top: var(--header-h);
+    padding-bottom: 22px;
   }
 
   .hero-gauge {
     justify-self: stretch;
+    margin-top: 28px;
+  }
+
+  .hero-meta,
+  .hero-lede-more,
+  .hero-actions .hero-second,
+  .hero-spec {
+    display: none;
   }
 
   /* 폰 영상은 원본 가로 약 79% 지점을 중심으로 자른 4:5. 정지 화면(원본 16:9)도 같은 곳을 보이게 맞춘다. */
@@ -328,26 +343,20 @@
     object-position: 50% 50%;
   }
 
+  /* 글자가 아래에 모이므로 왼쪽 막은 걷고 아래만 어둡게 — 위쪽 사진이 또렷하게 보인다 */
+  .hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(8, 11, 14, 0.6) 0%, rgba(8, 11, 14, 0) 20%),
+      linear-gradient(0deg, rgba(8, 11, 14, 0.96) 0%, rgba(8, 11, 14, 0.86) 38%, rgba(8, 11, 14, 0.42) 60%, rgba(8, 11, 14, 0) 80%);
+  }
+
   .hero-copy {
-    padding-top: 18px;
-  }
-
-  .hero-meta {
-    margin-bottom: 12px;
-  }
-
-  /* 폰: 취급 품목은 숫자판과 설명에 이미 있다 — 위치와 연도만 */
-  .hero-meta span:first-child {
-    display: none;
-  }
-
-  .hero-meta span + span::before {
-    display: none;
+    padding-top: 0;
   }
 
   /* 폰: 고철을 / 원료로 / 되돌립니다 — 세 줄로 크게 */
   .hero-title {
-    font-size: clamp(46px, 14.8vw, 66px);
+    font-size: clamp(50px, 17vw, 78px);
     line-height: 1;
   }
 
@@ -367,7 +376,7 @@
 
   .hero-lede {
     font-size: 16px;
-    line-height: 1.65;
+    line-height: 1.6;
   }
 
   .hero-actions {
@@ -376,20 +385,5 @@
 
   .hero-actions .btn {
     flex: 1 1 0;
-    padding: 0 14px;
-  }
-
-  .hero-spec {
-    margin-top: 26px;
-  }
-
-  .hero-spec-cell {
-    padding: 11px 12px 12px;
-    gap: 4px;
-  }
-
-  .hero-spec dd {
-    font-size: 15px;
   }
 }
-

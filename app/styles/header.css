@@ -528,6 +528,12 @@
     padding: 0 14px;
     font-size: 14px;
   }
+
+  /* 첫 화면에는 큰 상담 버튼이 이미 있다 — 헤더 버튼은 첫 화면을 지난 뒤에 나타난다 */
+  .hdr:not(.is-solid):not(.is-open) .hdr-cta {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 @media (max-width: 370px) {

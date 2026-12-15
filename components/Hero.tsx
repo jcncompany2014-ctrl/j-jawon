@@ -119,15 +119,19 @@ export function Hero() {
 
           <div className="hero-sub">
             <p className="hero-lede" {...rise(T.lede)}>
-              발생처에서 직접 싣고, 직접 계량하고, 직접 가공해 제강사 전기로에 넣습니다. 중간 유통이 없어서
-              계량대에서 찍힌 숫자가 정산까지 그대로 갑니다.
+              발생처에서 직접 싣고, 직접 계량하고, 직접 가공해 제강사 전기로에 넣습니다.
+              {/* 폰에서는 첫 문장만 — 첫 화면에 할 말을 줄인다(hero.css) */}
+              <span className="hero-lede-more">
+                {' '}
+                중간 유통이 없어서 계량대에서 찍힌 숫자가 정산까지 그대로 갑니다.
+              </span>
             </p>
             <div className="hero-actions" {...rise(T.cta)}>
               <a href="#inquiry" className="btn" onClick={smoothAnchor}>
                 <span>대량 수급 상담</span>
                 <span className="arrow" aria-hidden="true">→</span>
               </a>
-              <a href="#process" className="btn btn-line" onClick={smoothAnchor}>
+              <a href="#process" className="btn btn-line hero-second" onClick={smoothAnchor}>
                 <span>처리 과정 보기</span>
               </a>
             </div>

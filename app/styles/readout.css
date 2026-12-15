@@ -322,19 +322,28 @@
 /* ─── 폰 ──────────────────────────────────────────────────────────── */
 
 @media (max-width: 640px) {
+  /* 폰: 판을 걷고 한 줄로 — 이름은 왼쪽, 숫자는 오른쪽 */
   .yr {
-    --digit: clamp(52px, 16.4vw, 68px);
-    --yr-h: 42px;
-    width: 100%;
-    padding: 13px 15px 12px;
+    --digit: clamp(34px, 10.4vw, 44px);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0 0;
+    border-width: 1px 0 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .yr-head span + span,
+  .yr-stack,
+  .yr-foot {
+    display: none;
   }
 
   .yr-value {
-    margin-top: 8px;
-  }
-
-  .yr-stack {
-    margin: 10px 0 7px;
+    margin: 0;
   }
 
   .rdo-scale {
