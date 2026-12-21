@@ -1,0 +1,32 @@
+/* 로고 모션(사이트를 처음 열 때 한 번). 바탕은 종이색(--paper). 움직임은 LogoIntro.tsx 가 맡는다. 업무 앱의 로고 모션과 같은 것. */
+.logo-intro { position: relative; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; color: #0f1419; }
+.logo-intro::before { content: ""; position: absolute; inset: 0; background: radial-gradient(1100px 700px at 50% 42%, #fcfdfd 0%, #f5f6f6 55%, #e7eaec 100%); transition: opacity .5s ease .18s; }
+/* 끝나면 바탕과 글자는 흐려지고 로고만 헤더 로고 자리로 날아간다(LogoIntro 의 land). */
+.logo-intro-cover.fly { pointer-events: none; } .logo-intro-cover.fly .logo-intro::before { opacity: 0; } .logo-intro-cover.fly .logo-intro-fx { opacity: 0; }
+.logo-intro-cover.fly .logo-intro .name { opacity: 0; transition: opacity .22s ease; }
+.logo-intro-cover { position: fixed; inset: 0; z-index: 2000; opacity: 1; transition: opacity .45s ease; cursor: pointer; } .logo-intro-cover.out { opacity: 0; pointer-events: none; }
+.logo-intro-cover .logo-intro { min-height: 0; height: 100%; }
+.logo-intro-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.logo-intro-wrap { position: relative; display: flex; align-items: center; }
+.logo-intro-logo { width: clamp(124px, 32vw, 220px); height: auto; overflow: visible; display: block; }
+.logo-intro .line { fill: none; stroke: rgba(237,28,36,.5); stroke-width: .9; transition: opacity .9s ease; }
+.logo-intro .comet { fill: none; stroke: #ed1c24; stroke-width: 1.7; stroke-linecap: round; filter: drop-shadow(0 0 2.5px rgba(237,28,36,.45)); }
+.logo-intro .lit .line { opacity: 0; }
+.logo-intro .hole { fill: #fff; stroke: rgba(15,20,25,.06); stroke-width: .4; opacity: 0; transition: opacity .9s ease; } .logo-intro .lit .hole { opacity: 1; }
+.logo-intro .ring { fill: #ed1c24; }
+.logo-intro .j { fill: #0054a6; transform: translateY(3px); transition: transform 1s cubic-bezier(.2,.8,.2,1); } .logo-intro .jon .j { transform: none; }
+.logo-intro .shine { opacity: 0; } .logo-intro .glint .shine { animation: logo-intro-sweep 1.5s cubic-bezier(.4,0,.2,1) forwards; } .logo-intro svg.idle .shine { animation: logo-intro-sweep 4.2s cubic-bezier(.4,0,.2,1) 1.2s infinite; }
+.logo-intro .name { position: relative; max-width: 0; overflow: hidden; transition: max-width 1.1s cubic-bezier(.65,0,.2,1), margin 1.1s cubic-bezier(.65,0,.2,1), padding 1.1s cubic-bezier(.65,0,.2,1); }
+.logo-intro .name::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 0; background: rgba(15,20,25,.2); transform: translateY(-50%); transition: height .8s .35s cubic-bezier(.2,.8,.2,1); }
+.logo-intro .lock .name { max-width: 340px; margin-left: clamp(16px, 4vw, 30px); padding-left: clamp(16px, 4vw, 30px); } .logo-intro .lock .name::before { height: 78%; }
+.logo-intro .inner { white-space: nowrap; text-align: left; }
+.logo-intro .inner b { display: block; font-size: clamp(20px, 5vw, 31px); font-weight: 700; letter-spacing: .14em; opacity: 0; transition: opacity .9s .45s ease, letter-spacing 1.3s .35s cubic-bezier(.2,.8,.2,1); }
+.logo-intro .inner small { display: block; margin-top: 8px; font-size: clamp(8.5px, 2.1vw, 11.5px); font-weight: 600; letter-spacing: .5em; color: #0054a6; opacity: 0; transition: opacity .9s .7s ease, letter-spacing 1.4s .6s cubic-bezier(.2,.8,.2,1); }
+.logo-intro .lock .inner b { opacity: 1; letter-spacing: .035em; } .logo-intro .lock .inner small { opacity: 1; letter-spacing: .36em; }
+.logo-intro .bar { margin-top: 15px; height: 1px; background: rgba(15,20,25,.1); overflow: hidden; opacity: 0; transition: opacity .8s; } .logo-intro .idle .bar { opacity: 1; }
+.logo-intro .bar i { display: block; width: 34%; height: 100%; background: linear-gradient(90deg, transparent, #0054a6, transparent); animation: logo-intro-slide 1.8s cubic-bezier(.4,0,.2,1) infinite; }
+.logo-intro.still .name, .logo-intro.still .name::before, .logo-intro.still .inner b, .logo-intro.still .inner small, .logo-intro.still .hole, .logo-intro.still .j, .logo-intro.still .bar { transition: none; }
+@keyframes logo-intro-sweep { 0% { opacity: 0; transform: translateX(-34px); } 12% { opacity: .9; } 36% { opacity: 0; transform: translateX(132px); } 100% { opacity: 0; transform: translateX(132px); } }
+@keyframes logo-intro-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .logo-intro .bar i, .logo-intro .shine { animation: none !important; } }
+@media print { .logo-intro-cover { display: none !important; } }

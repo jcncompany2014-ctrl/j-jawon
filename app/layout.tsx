@@ -3,6 +3,7 @@ import { COMPANY } from '@/lib/content';
 import { SITE_URL } from '@/lib/site';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { MotionRoot } from '@/components/MotionRoot';
+import { LogoIntro } from '@/components/LogoIntro';
 import './globals.css';
 
 const DESCRIPTION =
@@ -99,6 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip-link" href="#top">
           본문 바로가기
         </a>
+        <LogoIntro />
         <MotionRoot>{children}</MotionRoot>
         <SmoothScroll />
       </body>
