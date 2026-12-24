@@ -114,7 +114,7 @@ export function LogoIntro() {
   useEffect(() => {
     if (!go.current) {
       let seen = true;
-      try { seen = sessionStorage.getItem("jj-intro") === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; if (!seen) sessionStorage.setItem("jj-intro", "1"); } catch { /* 저장소를 못 쓰면 모션 없이 */ }
+      try { seen = location.pathname !== "/" || !!location.hash || sessionStorage.getItem("jj-intro") === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; /* 안내 페이지로 바로 들어왔거나 첫 화면의 특정 자리(#inquiry 등)로 온 사람은 모션 없이 바로 본다 — 홈페이지에만 있는 조건 */ if (!seen) sessionStorage.setItem("jj-intro", "1"); } catch { /* 저장소를 못 쓰면 모션 없이 */ }
       if (seen) return;
       go.current = true;
     }

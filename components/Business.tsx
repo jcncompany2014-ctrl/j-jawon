@@ -1,6 +1,7 @@
 import { BUSINESS } from '@/lib/content';
 import { RevealText } from './motion-primitives';
 import { BusinessCard } from './BusinessCard';
+import { GuideIndex } from './GuideDoc';
 
 /**
  * 사업 영역 — 표가 아니라 도판으로. 이 일은 무게와 규모를 눈으로 봐야 믿는다.
@@ -24,6 +25,9 @@ export function Business() {
             <BusinessCard key={b.key} b={b} index={i} />
           ))}
         </div>
+
+        {/* 품목별·주제별로 더 자세히 적은 안내 여덟 장 */}
+        <GuideIndex />
       </div>
     </section>
   );

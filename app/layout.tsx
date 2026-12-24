@@ -33,6 +33,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'ko_KR',
     siteName: COMPANY.nameKo,
+    url: '/',
     title: `${COMPANY.nameKo} — 고철을 원료로 되돌리는 28년`,
     description: DESCRIPTION,
     images: [{ url: '/og.jpg', width: 1200, height: 630, alt: `${COMPANY.nameKo} 로고와 인천 본사 야드` }],
@@ -56,6 +57,7 @@ export const viewport: Viewport = {
 const JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': `${SITE_URL}/#organization`,
   name: COMPANY.nameKo,
   legalName: COMPANY.legalKo,
   alternateName: [COMPANY.shortKo, COMPANY.legalEn],

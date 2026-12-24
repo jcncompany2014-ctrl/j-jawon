@@ -1,6 +1,16 @@
-# (주)제이자원 홈페이지
+# 제이자원(주) 홈페이지
 
-철스크랩·비철금속·폐기물 자원순환 기업 (주)제이자원의 기업 사이트. 원페이지 구성.
+철스크랩·비철금속·폐기물 자원순환 기업 제이자원(주)의 기업 사이트. 첫 화면 한 장 + 안내 여덟 장.
+
+## 안내 페이지
+
+`/scrap` `/nonferrous` `/price` `/weighing` `/demolition` `/waste` `/pickup` `/about` — 구매 담당자가 검색창에 치는 질문에 한 장씩 답한다.
+
+- 글은 전부 `lib/guides.ts` 에 있다. 숫자와 사실은 `lib/content.ts` 와 같아야 한다(한쪽을 고치면 같이 고친다). 허가 번호는 증서를 받기 전까지 "요청 시 제출".
+- 화면은 `components/GuideDoc.tsx` + `app/styles/guide.css`, 주소는 `app/[slug]/page.tsx`(여덟 장만 만들고 나머지는 404 → `app/not-found.tsx`).
+- 읽는 문서라 움직임이 없다. 로고 모션은 첫 화면(`/`)으로 곧장 들어온 사람에게만 돈다.
+- 헤더·바닥은 `home={false}` 로 쓰면 목차가 `/#business` 같은 보통 링크가 된다. 첫 화면은 `HashJump` 가 그 자리에 정확히 세운다.
+- 검색용: 장마다 대표 주소(canonical)·제목·설명, 현재 위치·자주 묻는 질문 구조화 데이터, `sitemap.xml` 아홉 주소, AI 검색용 `/llms.txt`.
 
 - **스택** — Next.js 16 (App Router) · React 19 · TypeScript · Motion · 순수 CSS
 - **배포** — Vercel. `main` 에 푸시하면 자동 배포된다. `vercel.json` 이 프레임워크를 Next.js 로 고정한다

@@ -12,6 +12,9 @@ import { Emblem, WordmarkKo } from './BrandLogo';
  * 폰: 목차를 접고 '견적 문의'만 남긴다. 대신 이름 옆에 지금 섹션을 작게 띄운다.
  *   메뉴는 화면 전체를 덮는 시트 — 큰 한국어 목차, 전화 버튼, 주소. 열려 있는 동안 Lenis 를 멈춘다.
  * 헤더 높이는 데스크톱 72px · 폰 64px 을 넘기지 않는다(섹션 제목을 가리지 않게).
+ *
+ * 안내 페이지(/scrap 등)에서는 home 을 끈다. 목차가 첫 화면의 그 섹션으로 건너가는 보통 링크가 되고,
+ * 로고는 첫 화면으로 간다. 바탕 전환은 그대로 — 안내 페이지 머리도 id="top" 인 어두운 띠다.
  */
 
 type Lenis = { stop: () => void; start: () => void };
@@ -21,7 +24,8 @@ const getLenis = () => (window as unknown as { __lenis?: Lenis }).__lenis;
 const WATCH = ['top', 'company', ...NAV.map((n) => n.id), 'inquiry'];
 const TEL_HREF = `tel:${COMPANY.tel.replace(/-/g, '')}`;
 
-export function Header() {
+export function Header({ home = true }: { home?: boolean }) {
+  const at = home ? '' : '/';
   // top: 히어로 맨 위(투명) · dark: 히어로 안에서 스크롤 중(어두운 유리) · solid: 히어로를 지남(종이색)
   const [mode, setMode] = useState<'top' | 'dark' | 'solid'>('top');
   const [active, setActive] = useState<string | null>(null);
@@ -127,7 +131,8 @@ export function Header() {
       lenis?.start();
       setOpen(false);
     }
-    if (lenis) e.preventDefault();
+    // 안내 페이지에서는 다른 페이지로 가는 링크다 — 브라우저에 맡긴다.
+    if (lenis && home) e.preventDefault();
   };
 
   const solid = mode === 'solid';
@@ -142,7 +147,7 @@ export function Header() {
     >
       <span className="hdr-glass" aria-hidden="true" />
       <div className="shell hdr-bar">
-        <a href="#top" className="hdr-mark" onClick={go} aria-label={`${COMPANY.nameKo} 처음으로`}>
+        <a href={home ? '#top' : '/'} className="hdr-mark" onClick={go} aria-label={`${COMPANY.nameKo} 처음으로`}>
           <Emblem className="hdr-emblem" />
           <WordmarkKo className="hdr-wordmark" />
         </a>
@@ -160,7 +165,7 @@ export function Header() {
             {NAV.map((n) => (
               <li key={n.id}>
                 <a
-                  href={`#${n.id}`}
+                  href={`${at}#${n.id}`}
                   onClick={go}
                   className={active === n.id ? 'is-active' : undefined}
                   aria-current={active === n.id ? 'location' : undefined}
@@ -178,7 +183,7 @@ export function Header() {
             <span className="sr-only">대표전화 </span>
             {COMPANY.tel}
           </a>
-          <a href="#inquiry" className="hdr-cta" onClick={go}>
+          <a href={`${at}#inquiry`} className="hdr-cta" onClick={go}>
             견적 문의
           </a>
           <button
@@ -209,7 +214,7 @@ export function Header() {
               {NAV.map((n, i) => (
                 <li key={n.id} style={{ '--k': i } as React.CSSProperties}>
                   <a
-                    href={`#${n.id}`}
+                    href={`${at}#${n.id}`}
                     onClick={go}
                     className={active === n.id ? 'is-active' : undefined}
                     aria-current={active === n.id ? 'location' : undefined}
@@ -223,7 +228,7 @@ export function Header() {
           </nav>
 
           <div className="hdr-sheet-foot" style={{ '--k': NAV.length } as React.CSSProperties}>
-            <a href="#inquiry" className="btn hdr-sheet-btn" onClick={go}>
+            <a href={`${at}#inquiry`} className="btn hdr-sheet-btn" onClick={go}>
               <span>견적 문의</span>
               <span className="arrow" aria-hidden="true">→</span>
             </a>

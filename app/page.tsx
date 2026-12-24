@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Header } from '@/components/Header';
 import { Hero } from '@/components/Hero';
 import { Company } from '@/components/Company';
@@ -9,6 +10,10 @@ import { Esg } from '@/components/Esg';
 import { Inquiry } from '@/components/Inquiry';
 import { Visit } from '@/components/Visit';
 import { Footer } from '@/components/Footer';
+import { HashJump } from '@/components/HashJump';
+
+/** 대표 주소. 안내 페이지와 없는 주소(404)는 물려받지 않도록 여기에만 둔다. */
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 /**
  * 순서는 구매 담당자가 묻는 순서다.
@@ -17,6 +22,7 @@ import { Footer } from '@/components/Footer';
 export default function Page() {
   return (
     <>
+      <HashJump />
       <Header />
       <main>
         <Hero />

@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { COMPANY, NAV } from '@/lib/content';
+import { GUIDES, GUIDE_ORDER } from '@/lib/guides';
 import { FooterLine } from './FooterLine';
 import { Emblem, WordmarkEn } from './BrandLogo';
 
@@ -7,7 +9,8 @@ import { Emblem, WordmarkEn } from './BrandLogo';
  * 버튼 뒤에 숨기지 않고 그대로 적는다. 그다음 칸을 그은 정보 표 — 연락처, 사업자 정보, 바로가기.
  * 의미 없는 거대 워드마크는 두지 않는다.
  */
-export function Footer() {
+export function Footer({ home = true }: { home?: boolean }) {
+  const at = home ? '' : '/';
   const tel = COMPANY.tel.replace(/-/g, '');
   return (
     <footer className="ftr on-steel">
@@ -27,7 +30,7 @@ export function Footer() {
               <span className="figtag">주소</span>
               {COMPANY.address}
             </p>
-            <a href="#inquiry" className="btn btn-white ftr-cta">
+            <a href={`${at}#inquiry`} className="btn btn-white ftr-cta">
               <span>견적 문의</span>
               <span className="arrow" aria-hidden="true">→</span>
             </a>
@@ -60,18 +63,29 @@ export function Footer() {
             <ul>
               {NAV.map((n) => (
                 <li key={n.id}>
-                  <a href={`#${n.id}`}>{n.label}</a>
+                  <a href={`${at}#${n.id}`}>{n.label}</a>
                 </li>
               ))}
               <li>
-                <a href="#inquiry">견적 문의</a>
+                <a href={`${at}#inquiry`}>견적 문의</a>
               </li>
               <li>
-                <a href="#recruit">채용</a>
+                <a href={`${at}#recruit`}>채용</a>
               </li>
             </ul>
           </nav>
         </div>
+
+        <nav className="ftr-guides" aria-label="자세한 안내">
+          <p className="ftr-h figtag">자세한 안내</p>
+          <ul>
+            {GUIDE_ORDER.map((k) => (
+              <li key={k}>
+                <Link href={`/${k}`}>{GUIDES[k].crumb}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <div className="ftr-base">
           <p className="ftr-sign">
