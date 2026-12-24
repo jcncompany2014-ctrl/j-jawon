@@ -37,15 +37,15 @@ export function Proof() {
           {/* ── 허가 및 등록 — 표제란 ── */}
           <div className="sheet-band">
             <div className="sheet-label">
-              <h3 className="figtag">허가 · 신고 · 등록</h3>
+              <h3 className="figtag">허가 · 신고 · 등록 · 인증</h3>
               <p className="num">
-                보유·신고·등록 {held} <span aria-hidden="true">/</span> 준비중 {pending}
+                보유·신고·등록·인증 {held} <span aria-hidden="true">/</span> 준비중 {pending}
               </p>
             </div>
 
             <Reveal className="tb xmarks">
               <div className="tb-cols figtag" aria-hidden="true">
-                <span>허가 · 신고 · 등록</span>
+                <span>허가 · 신고 · 등록 · 인증</span>
                 <span>발급 기관</span>
                 <span>상태</span>
                 <span>번호</span>
@@ -77,13 +77,13 @@ export function Proof() {
               <div className="tb-legend">
                 <span className="tb-key">
                   <i className="sw sw-held" aria-hidden="true" />
-                  보유 · 신고 · 등록 · 완비
+                  보유 · 신고 · 등록 · 인증 · 완비
                 </span>
                 <span className="tb-key">
                   <i className="sw sw-pending" aria-hidden="true" />
                   준비중 — 아직 보유하지 않음
                 </span>
-                <span className="tb-legend-note">허가증·신고증명서 사본은 요청 시 제출합니다</span>
+                <span className="tb-legend-note">허가증·신고증명서·인증서 사본은 요청 시 제출합니다</span>
               </div>
             </Reveal>
           </div>

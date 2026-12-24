@@ -193,7 +193,7 @@ export const HISTORY = [
 export const CERTS: readonly {
   name: string;
   org: string;
-  status: '보유' | '신고' | '등록' | '완비' | '준비중';
+  status: '보유' | '신고' | '등록' | '인증' | '완비' | '준비중';
   no: string | null;
 }[] = [
   { name: '폐기물처리(재활용) 신고', org: '관할 구청', status: '신고', no: COMPANY.reportNo },
@@ -202,7 +202,10 @@ export const CERTS: readonly {
   { name: '지정폐기물 처리 허가', org: '한강유역환경청', status: '보유', no: null },
   { name: '현대제철 협력사 등록', org: '현대제철㈜', status: '등록', no: null },
   { name: '사업자등록 · 법인등기', org: '국세청 · 법원', status: '완비', no: COMPANY.bizNo },
-  { name: 'ISO 9001 / 14001', org: '인증기관', status: '준비중', no: null },
+  // ISO 두 건은 본사에 걸린 인증패(2026-12 사진)로 확인. 인증서 번호·유효기간은 패에 없어 적지 않는다.
+  { name: 'ISO 14001:2015 환경경영시스템', org: '(주)지써티인증원', status: '인증', no: null },
+  { name: 'ISO 45001:2018 안전보건경영시스템', org: '(주)지써티인증원', status: '인증', no: null },
+  { name: 'ISO 9001', org: '인증기관', status: '준비중', no: null },
 ];
 
 export const RECORDS = [

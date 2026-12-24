@@ -227,6 +227,26 @@
   }
 }
 
+/* 실물 사진 — 회사가 준 사진만. 도면에 붙인 사진처럼 가는 테를 두르고 아래에 설명을 단다. */
+.g-figure {
+  width: min(340px, 78%);
+  margin-top: 26px;
+}
+
+.g-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-strong);
+}
+
+.g-figure figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
 /* 진행 순서 */
 .g-steps {
   margin-top: 6px;

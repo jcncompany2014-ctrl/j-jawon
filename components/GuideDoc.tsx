@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { COMPANY } from '@/lib/content';
 import { GUIDES, GUIDE_ORDER, type Block, type Guide, type Inline, type Rich } from '@/lib/guides';
@@ -99,6 +100,13 @@ function BlockView({ b }: { b: Block }) {
             </tbody>
           </table>
         </div>
+      );
+    case 'figure':
+      return (
+        <figure className="g-figure">
+          <Image src={b.src} width={b.w} height={b.h} alt={b.alt} sizes="(max-width: 560px) 78vw, 340px" />
+          <figcaption>{b.cap}</figcaption>
+        </figure>
       );
     case 'steps':
       // 실제로 이 순서대로 일어나는 일이라 번호를 단다.
