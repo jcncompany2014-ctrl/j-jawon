@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { COMPANY } from '@/lib/content';
 import { GUIDES, GUIDE_ORDER, type Rich } from '@/lib/guides';
+import { assertGuideFacts } from '@/lib/guide-facts';
 import { SITE_URL } from '@/lib/site';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -11,6 +12,8 @@ import { GuideDoc } from '@/components/GuideDoc';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
+  // 안내 글이 회사 값과 어긋나면 여기서 빌드가 멈춘다.
+  assertGuideFacts();
   return GUIDE_ORDER.map((slug) => ({ slug }));
 }
 
@@ -88,7 +91,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <Header home={false} />
       <main>
         <GuideDoc g={g} />

@@ -488,7 +488,7 @@
   .hdr-here-sep {
     font-family: var(--mono);
     font-weight: 400;
-    color: var(--ink-4);
+    color: var(--ink-3);
   }
 
   .hdr-here-label {

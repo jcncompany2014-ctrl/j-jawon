@@ -44,6 +44,7 @@ export function EsgLoop({ value, unit, label }: { value: number; unit: string; l
   const full = useMotionValue(1);
   // 첫 렌더는 서버와 같아야 한다. 동작 줄이기는 마운트 뒤에 반영해 원을 처음부터 다 그려 둔다.
   const [still, setStill] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- 기기 설정(동작 줄이기)이라는 바깥 값을 마운트 뒤에 한 번 맞춘다. 렌더에서 가르면 서버 HTML 과 어긋난다.
   useEffect(() => setStill(!!reduced), [reduced]);
   const progress = still ? full : scrollYProgress;
   const mine = useTransform(progress, [MINE_START, MINE_END], [0, 1]);

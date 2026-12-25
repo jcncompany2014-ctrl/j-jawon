@@ -29,4 +29,15 @@
 @keyframes logo-intro-sweep { 0% { opacity: 0; transform: translateX(-34px); } 12% { opacity: .9; } 36% { opacity: 0; transform: translateX(132px); } 100% { opacity: 0; transform: translateX(132px); } }
 @keyframes logo-intro-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 @media (prefers-reduced-motion: reduce) { .logo-intro .bar i, .logo-intro .shine { animation: none !important; } }
+/* 홈페이지의 처음 모션은 2초 안쪽이다(LogoIntro 의 SPEED·END). 이름이 열리고 색이 번지는 시간도 그 박자에 맞춘다.
+   순서와 모양은 위와 같고 시간만 짧다. 불러오는 화면(LogoLoader 단독)은 위의 시간을 그대로 쓴다. */
+.logo-intro-cover .logo-intro::before { transition: opacity .34s ease .08s; }
+.logo-intro-cover .logo-intro .line, .logo-intro-cover .logo-intro .hole { transition-duration: .4s; }
+.logo-intro-cover .logo-intro .j { transition-duration: .42s; }
+.logo-intro-cover .logo-intro .glint .shine { animation-duration: .9s; }
+.logo-intro-cover .logo-intro .name { transition-duration: .34s; }
+.logo-intro-cover .logo-intro .name::before { transition: height .26s .06s cubic-bezier(.2,.8,.2,1); }
+.logo-intro-cover .logo-intro .inner b { transition: opacity .26s .06s ease, letter-spacing .4s .04s cubic-bezier(.2,.8,.2,1); }
+.logo-intro-cover .logo-intro .inner small { transition: opacity .26s .12s ease, letter-spacing .42s .08s cubic-bezier(.2,.8,.2,1); }
+.logo-intro-cover.fly .logo-intro .name { transition: opacity .18s ease; }
 @media print { .logo-intro-cover { display: none !important; } }

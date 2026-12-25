@@ -3,9 +3,10 @@
 import Image from 'next/image';
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
-import { COMPANY, ESG, ESG_CO2_PER_TON } from '@/lib/content';
+import { ESG, ESG_CO2_BASIS, ESG_CO2_PER_TON, FIGURES } from '@/lib/content';
 import { PHOTOS } from '@/lib/images';
-import { Counter, EASE_OUT } from './motion-primitives';
+import { Counter, Grow } from './motion-primitives';
+import { InquiryLink } from './InquiryLink';
 import { EsgLoop } from './EsgLoop';
 
 /**
@@ -13,21 +14,18 @@ import { EsgLoop } from './EsgLoop';
  * 그대로 옮겨 쓸 수 있다는 게 요점이라, 큰 숫자 하나(CO₂ 감축)와 그 숫자가 나온 계산을
  * 같이 보여준다: 철스크랩 1톤 → CO₂ 약 1.5톤 절감, × 연 처리량 = 감축량.
  * 나머지 세 수치는 근거로 작게, 칸을 그어 정밀하게.
+ *
+ * 감축량은 추정값이다 — 어떻게 셈했는지(ESG_CO2_BASIS)를 계산식 바로 아래에 적는다.
  */
 export function Esg() {
   const [lead, ...rest] = ESG;
-  const annualMan = COMPANY.annualTons / 10_000; // 36(만 톤)
-  const total = annualMan * ESG_CO2_PER_TON; // 54(만 tCO₂) — ESG 첫 수치와 같아야 한다
+  const annualMan = FIGURES.annualMan; // 36(만 톤)
+  const total = lead.value; // 54(만 tCO₂) — content.ts 가 연 처리량 × 계수로 셈한 값
 
   // 축 눈금 — 0부터 절감량까지 0.5톤 간격
   const ticks = Array.from({ length: Math.round(ESG_CO2_PER_TON / 0.5) + 1 }, (_, i) => i * 0.5);
-  const bar = (v: number) => ({
-    initial: { scaleX: 0 },
-    whileInView: { scaleX: 1 },
-    viewport: { once: true, amount: 0.6 },
-    // 서버와 브라우저가 소수를 다르게 직렬화해 어긋나지 않게 자릿수를 고정한다.
-    style: { width: `${((v / ESG_CO2_PER_TON) * 100).toFixed(3)}%` },
-  });
+  // 서버와 브라우저가 소수를 다르게 직렬화해 어긋나지 않게 자릿수를 고정한다.
+  const width = (v: number) => ({ width: `${((v / ESG_CO2_PER_TON) * 100).toFixed(3)}%` });
 
   return (
     <section id="esg" className="section esg">
@@ -35,7 +33,7 @@ export function Esg() {
         <div className="esg-copy">
           <p className="kicker">ESG · 자원순환</p>
           <h2 className="display esg-title">
-            저희가 처리한 36만 톤은
+            저희가 처리한 {FIGURES.annual}은
             <br />
             고객사의 감축 실적입니다
           </h2>
@@ -47,22 +45,14 @@ export function Esg() {
               <div className="calc-row">
                 <p className="calc-k">전기로에 넣는 철스크랩</p>
                 <div className="calc-track">
-                  <motion.span
-                    className="calc-bar is-in"
-                    {...bar(1)}
-                    transition={{ duration: 1.1, ease: EASE_OUT }}
-                  />
+                  <Grow className="calc-bar is-in" style={width(1)} duration={1.1} />
                 </div>
                 <p className="calc-v num">1 t</p>
               </div>
               <div className="calc-row">
                 <p className="calc-k">줄어드는 CO₂ · 철광석 기반 대비</p>
                 <div className="calc-track">
-                  <motion.span
-                    className="calc-bar is-out"
-                    {...bar(ESG_CO2_PER_TON)}
-                    transition={{ duration: 1.3, delay: 0.18, ease: EASE_OUT }}
-                  />
+                  <Grow className="calc-bar is-out" style={width(ESG_CO2_PER_TON)} duration={1.3} delay={0.18} />
                 </div>
                 <p className="calc-v num">약 {ESG_CO2_PER_TON} t</p>
               </div>
@@ -87,6 +77,8 @@ export function Esg() {
                 {lead.unit}
               </b>
             </p>
+            {/* 어떻게 셈한 숫자인지 — 숫자 바로 아래에 */}
+            <p className="calc-note">{ESG_CO2_BASIS}</p>
           </figure>
         </div>
 
@@ -138,10 +130,11 @@ function EsgBand() {
         <p className="esg-band-text">
           월간 반출량 · 재활용률 · CO₂ 감축 환산량을 정리한 자원순환 리포트를 계약 고객사에 정기 발행합니다.
         </p>
-        <a href="#inquiry" className="btn btn-white">
+        {/* 문의 양식이 "샘플 리포트 요청" 주제로 열린다 */}
+        <InquiryLink topic="report" className="btn btn-white">
           <span>샘플 리포트 받기</span>
           <span className="arrow" aria-hidden="true">→</span>
-        </a>
+        </InquiryLink>
       </div>
     </div>
   );

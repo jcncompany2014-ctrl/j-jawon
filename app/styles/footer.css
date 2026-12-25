@@ -203,11 +203,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .ftr-nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-  }
 
   .ftr-reach {
     flex-direction: column;
@@ -216,6 +211,27 @@
 
   .ftr-cta {
     width: 100%;
+  }
+}
+
+/* 손가락으로 누르는 화면 — 링크의 누르는 자리를 44px 이상으로(글자 크기와 모양은 그대로) */
+@media (pointer: coarse), (max-width: 640px) {
+
+  .ftr-cell a,
+  .ftr-guides a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* 링크가 커진 만큼 줄 사이를 줄여 전체 높이를 비슷하게 둔다 */
+  .ftr-cell {
+    gap: 2px;
+  }
+
+  .ftr-nav ul,
+  .ftr-guides ul {
+    row-gap: 0;
   }
 }
 

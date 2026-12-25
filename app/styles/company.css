@@ -338,7 +338,6 @@
   height: 1px;
   background: var(--ink);
   transform-origin: left center;
-  transform: scaleX(0);
   transition: transform 1.3s var(--ease-out);
 }
 
@@ -349,7 +348,6 @@
   height: 6px;
   margin-left: -0.5px;
   background: var(--ink-4);
-  opacity: 0;
   transition: opacity 0.5s var(--ease) 0.35s;
 }
 
@@ -377,7 +375,6 @@
   margin-left: -5.5px;
   background: var(--paper);
   border: 1.5px solid var(--ink);
-  transform: scale(0);
   transition: transform 0.5s var(--ease-out) calc(0.55s + var(--i) * 0.07s);
 }
 
@@ -391,7 +388,6 @@
   width: 100%;
   height: 52px;
   overflow: visible;
-  clip-path: inset(0 0 100% 0);
   transition: clip-path 0.9s var(--ease-out) 0.7s;
 }
 
@@ -409,8 +405,6 @@
   position: relative;
   padding: 2px 18px 4px 14px;
   border-left: 1px solid var(--ink-4);
-  opacity: 0;
-  transform: translateY(12px);
   transition:
     opacity 0.6s var(--ease) calc(0.8s + var(--i) * 0.07s),
     transform 0.9s var(--ease-out) calc(0.8s + var(--i) * 0.07s);
@@ -441,26 +435,33 @@
   color: var(--ink-2);
 }
 
-/* 들어온 뒤 */
-.co-hist[data-in='true'] .co-hist-line {
-  transform: scaleX(1);
+/* 들어오기 전 — 기본은 완성된 모습이고, 자바스크립트가 "아직 화면 아래"라고 확인한 뒤에만
+ * 접어 둔다(data-in='false'). 접을 때는 한 번에(transition: none), 펼 때만 위의 transition 으로 움직인다.
+ * 그래서 자바스크립트가 안 돌아도, 인쇄해도 연혁이 다 보인다. */
+.co-hist[data-in='false'] .co-hist-line {
+  transform: scaleX(0);
+  transition: none;
 }
 
-.co-hist[data-in='true'] .co-hist-tick {
-  opacity: 1;
+.co-hist[data-in='false'] .co-hist-tick {
+  opacity: 0;
+  transition: none;
 }
 
-.co-hist[data-in='true'] .co-hist-mark {
-  transform: scale(1);
+.co-hist[data-in='false'] .co-hist-mark {
+  transform: scale(0);
+  transition: none;
 }
 
-.co-hist[data-in='true'] .co-hist-fan {
-  clip-path: inset(0 0 0 0);
+.co-hist[data-in='false'] .co-hist-fan {
+  clip-path: inset(0 0 100% 0);
+  transition: none;
 }
 
-.co-hist[data-in='true'] .co-hist-item {
-  opacity: 1;
-  transform: none;
+.co-hist[data-in='false'] .co-hist-item {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: none;
 }
 
 /* ─── 반응형 ─────────────────────────────────────────────────────── */
@@ -506,12 +507,12 @@
     width: 1px;
     background: var(--ink);
     transform-origin: top center;
-    transform: scaleY(0);
     transition: transform 0.55s var(--ease) calc(0.2s + var(--i) * 0.11s);
   }
 
-  .co-hist[data-in='true'] .co-hist-item::after {
-    transform: scaleY(1);
+  .co-hist[data-in='false'] .co-hist-item::after {
+    transform: scaleY(0);
+    transition: none;
   }
 
   .co-hist-item {
@@ -617,22 +618,23 @@
   }
 }
 
-/* 동작 줄이기 — 연혁은 들어오기를 기다리지 않고 처음부터 완성된 모습 */
-@media (prefers-reduced-motion: reduce) {
+/* 동작 줄이기 · 인쇄 — 연혁은 들어오기를 기다리지 않고 처음부터 완성된 모습 */
+@media (prefers-reduced-motion: reduce), print {
 
-  .co-hist .co-hist-line,
-  .co-hist .co-hist-mark,
-  .co-hist .co-hist-item,
-  .co-hist .co-hist-item::after {
+  /* [data-in] 을 붙여 위의 "접어 두기"(data-in='false')보다 약하지 않게 한다 */
+  .co-hist[data-in] .co-hist-line,
+  .co-hist[data-in] .co-hist-mark,
+  .co-hist[data-in] .co-hist-item,
+  .co-hist[data-in] .co-hist-item::after {
     transform: none;
   }
 
-  .co-hist .co-hist-tick,
-  .co-hist .co-hist-item {
+  .co-hist[data-in] .co-hist-tick,
+  .co-hist[data-in] .co-hist-item {
     opacity: 1;
   }
 
-  .co-hist .co-hist-fan {
+  .co-hist[data-in] .co-hist-fan {
     clip-path: none;
   }
 }

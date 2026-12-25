@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
-import { COMPANY } from '@/lib/content';
+import { COMPANY, FIGURES } from '@/lib/content';
 
 /**
  * 단위 도표 — "연 36만 톤"을 1칸 = 1,000 t 로 360칸에 채운다. 회사 섹션의 단 하나의 큰 장면.
@@ -94,7 +94,7 @@ export function CompanyTonnage() {
             {fmt(COMPANY.annualTons)}
           </span>
           <span className="ton-unit" aria-hidden="true">t</span>
-          <span className="sr-only">연간 처리량 약 36만 톤. 한 칸이 1,000톤인 360칸 도표.</span>
+          <span className="sr-only">연간 처리량 약 {FIGURES.annual}. 한 칸이 {fmt(UNIT)}톤인 {TOTAL}칸 도표.</span>
         </p>
         <p className="ton-note">
           철스크랩 · 비철 · 폐기물을 합한 연평균 처리량. 한 칸이 1,000톤, 블록 하나가 10만 톤입니다.

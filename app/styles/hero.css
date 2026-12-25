@@ -69,8 +69,57 @@
   background: var(--hero-ink);
 }
 
-.hero-dim {
+.hero-dim,
+.hero-lights {
+  /* 불 켜짐 막은 기본이 걷힌 상태 — 등장 키프레임이 없어도(자바스크립트 꺼짐·동작 줄이기) 사진을 덮지 않는다 */
   opacity: 0;
+}
+
+/* 배경 영상 멈춤/재생 — 헤더 아래 오른쪽, 히어로의 빈 윗칸. 관제 화면의 멈춤 버튼과 같은 모양. */
+.hero-pause {
+  position: absolute;
+  top: calc(var(--header-h) + 14px);
+  right: var(--gutter);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(8, 11, 14, 0.55);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.hero-pause:hover {
+  background: rgba(8, 11, 14, 0.85);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.hero-pause:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.hero-pause-i {
+  width: 10px;
+  height: 11px;
+  border-left: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+}
+
+.hero-pause-i.is-paused {
+  width: 0;
+  height: 0;
+  border-left: 9px solid currentColor;
+  border-right: 0;
+  border-top: 5.5px solid transparent;
+  border-bottom: 5.5px solid transparent;
 }
 
 /* ─── 배치 ────────────────────────────────────────────────────────── */
@@ -223,6 +272,27 @@
   animation: hero-line 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both;
 }
 
+/* 바탕이 살짝 확대된 채 시작해 제자리로, 어두운 막이 걷힌다 */
+.hero [data-intro='settle'] {
+  animation: hero-settle 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero [data-intro='lights'] {
+  animation: hero-lights 1.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes hero-settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes hero-lights {
+  from {
+    opacity: 0.7;
+  }
+}
+
 @keyframes hero-rise {
   from {
     opacity: 0;
@@ -248,6 +318,8 @@
 @media (prefers-reduced-motion: reduce) {
   .hero [data-intro='rise'],
   .hero [data-intro='draw'],
+  .hero [data-intro='settle'],
+  .hero [data-intro='lights'],
   .hero .rt-css {
     animation: none;
   }
@@ -263,10 +335,12 @@
 }
 
 .hero.is-skip [data-intro='settle'] {
+  animation: none !important;
   transform: none !important;
 }
 
 .hero.is-skip [data-intro='lights'] {
+  animation: none !important;
   opacity: 0 !important;
 }
 

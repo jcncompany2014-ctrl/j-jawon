@@ -43,6 +43,7 @@ export function Hero() {
   useEffect(() => {
     if (reduced) return;
     if (window.scrollY > 8) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 이미 스크롤된 채 열린 화면(새로 고침·뒤로 가기)인지는 브라우저만 안다. 마운트 때 한 번 읽는다.
       setSkip(true);
       return;
     }
@@ -73,6 +74,7 @@ export function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   // 동작 줄이기면 시차를 끈다. 렌더 중에 reduced 로 갈라지지 않게 효과에서 정한다(서버·클라이언트 첫 렌더를 같게).
   const [still, setStill] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- 기기 설정(동작 줄이기)을 마운트 뒤에 한 번 맞춘다. 렌더에서 가르면 서버 HTML 과 어긋난다.
   useEffect(() => setStill(!!reduced), [reduced]);
   const exitScale = useTransform(scrollYProgress, [0, 1], [1, still ? 1 : 1.06]);
   const exitY = useTransform(scrollYProgress, [0, 1], ['0%', still ? '0%' : '9%']);

@@ -33,6 +33,25 @@
   color: var(--on-steel);
 }
 
+/* 손가락으로 누르는 화면 — 현재 위치 링크의 누르는 자리를 44px 로 */
+@media (pointer: coarse), (max-width: 640px) {
+
+  .g-crumbs {
+    align-items: center;
+  }
+
+  .g-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* 글 속 링크: 줄 간격은 그대로 두고 누르는 자리만 위아래로 넓힌다 */
+  .g-main :is(p, li, td) a:not(.btn) {
+    padding-block: 13px;
+  }
+}
+
 .g-crumbs [aria-current] {
   color: var(--on-steel-2);
 }
@@ -67,7 +86,8 @@
 }
 
 .g-cta .btn-line {
-  border-color: var(--on-steel-3);
+  /* 테두리는 글자가 아니라서 옅은 값 그대로 둔다 */
+  border-color: rgba(238, 241, 243, 0.42);
 }
 
 .g-facts {
@@ -346,7 +366,8 @@
 
 .g-updated {
   margin-top: clamp(40px, 5vw, 64px);
-  color: var(--ink-4);
+  /* ink-4 는 흰 바탕에서 2.70:1 — 읽는 글자에는 ink-3(4.98:1)를 쓴다 */
+  color: var(--ink-3);
   text-transform: none;
 }
 
@@ -380,6 +401,16 @@
   line-height: 1.2;
   letter-spacing: -0.03em;
   color: var(--ink);
+}
+
+/* 손가락으로 누르는 화면 — 전화번호의 누르는 자리를 44px 로 */
+@media (pointer: coarse), (max-width: 640px) {
+  .g-card-tel {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: 5px;
+  }
 }
 
 .g-card .btn {
@@ -567,7 +598,7 @@
     font-family: var(--mono);
     font-size: 12px;
     letter-spacing: 0.04em;
-    color: var(--ink-4);
+    color: var(--ink-3);
   }
 
   .g-table:not(.is-stack) tbody th {
@@ -615,7 +646,24 @@
     color: #333;
   }
 
+  /* 접혀 있는 질문의 답도 찍는다. 닫힌 details 의 내용은 브라우저가 ::details-content 로 감춘다 —
+     그 감춤을 인쇄에서만 푼다. 이 규칙을 모르는 브라우저는 PrintOpen 이 인쇄 직전에 편다. */
+  .g-faq details::details-content {
+    content-visibility: visible !important;
+    display: block !important;
+    height: auto !important;
+  }
+
   .g-faq details > .g-faq-a {
     display: block;
+  }
+
+  /* 펴고 접는 표시(+)는 종이에서 뜻이 없다 */
+  .g-faq summary::after {
+    display: none;
+  }
+
+  .g-faq details {
+    break-inside: avoid;
   }
 }

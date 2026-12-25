@@ -14,7 +14,8 @@ export function Company() {
   return (
     <section id="company" className="section company">
       <div className="shell">
-        <p className="kicker">회사</p>
+        {/* 섹션 제목. 모양은 다른 섹션의 작은 머리표(kicker)와 같고, 아래 "연혁"(h3)이 이 제목에 달린다. */}
+        <h2 className="kicker">회사</h2>
 
         <CompanyStatement />
 

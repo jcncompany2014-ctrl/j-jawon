@@ -9,7 +9,10 @@ const RING = "M442.765 210.194C474.382 210.194 500.169 226.430 500.169 246.336C5
 const J = "M455.444 224.016L455.444 257.968L455.223 260.065L454.567 262.099L453.532 263.945L452.161 265.550L450.505 266.879L448.600 267.879L446.499 268.516L444.333 268.730L431.065 268.730L431.065 262.162L444.368 262.162L445.020 262.099L445.546 261.940L446.020 261.689L446.436 261.355L446.782 260.954L447.038 260.491L447.204 259.985L447.272 259.351L447.272 230.583L432.979 230.583L432.979 224.016Z";
 const MIRROR = "translate(885.54 0) scale(-1 1)"; // 안쪽 타원은 반대 방향으로 그린다
 const SYMBOL = 114.803 / 125; // 모션 그림 폭에서 로고가 차지하는 비율
-const SPEED = 1.2, END = 5.2; // 처음 모션 길이(장면 시간). 실제로는 END / SPEED 초.
+// 처음 모션 길이(장면 시간). 실제로는 END / SPEED 초 — 홈페이지는 1.35초 + 헤더로 날아가 앉는 0.6초, 합쳐 1.95초(재어 보니 2초 안쪽).
+// 장면의 순서와 간격(빛줄기 → 빨강 → J → 이름)은 업무 앱과 같고, 재생 속도와 끝나는 때만 다르다.
+const SPEED = 3, END = 4.06;
+const FLY_MS = 500; // 로고가 헤더 자리로 날아가는 시간
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const quint = (p: number) => (p < 0.5 ? 16 * p ** 5 : 1 - Math.pow(-2 * p + 2, 5) / 2);
@@ -106,7 +109,11 @@ export function LogoLoader({ play = false, onDone }: { play?: boolean; onDone?: 
   );
 }
 
-/** 앱을 처음 켤 때(창마다 한 번) 로고 모션을 끝까지 보여 주고 헤더 로고 자리로 들어간다. 화면을 누르면 바로 넘어간다. 움직임 줄이기를 켠 기기에서는 건너뛴다. */
+/**
+ * 첫 화면을 처음 열 때(창마다 한 번) 로고 모션을 보여 주고 헤더 로고 자리로 들어간다. 2초 안쪽.
+ * 화면을 누르거나(탭·클릭) 아무 키(Esc 포함)를 누르거나 휠을 굴리면 바로 넘어간다.
+ * 움직임 줄이기를 켠 기기, 안내 페이지로 먼저 들어온 사람, 특정 자리(#inquiry 등)로 온 사람에게는 보이지 않는다.
+ */
 export function LogoIntro() {
   const [stage, setStage] = useState<"off" | "on" | "fly" | "out">("off");
   const cover = useRef<HTMLDivElement>(null), wait = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), fly = useRef(0);
@@ -114,7 +121,13 @@ export function LogoIntro() {
   useEffect(() => {
     if (!go.current) {
       let seen = true;
-      try { seen = location.pathname !== "/" || !!location.hash || sessionStorage.getItem("jj-intro") === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; /* 안내 페이지로 바로 들어왔거나 첫 화면의 특정 자리(#inquiry 등)로 온 사람은 모션 없이 바로 본다 — 홈페이지에만 있는 조건 */ if (!seen) sessionStorage.setItem("jj-intro", "1"); } catch { /* 저장소를 못 쓰면 모션 없이 */ }
+      try {
+        // 이 문서를 처음 연 주소. 안내 페이지로 들어와 사이트 안에서 첫 화면으로 넘어온 사람에게는 틀지 않는다.
+        const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+        const landedHere = !nav || new URL(nav.name).pathname === "/";
+        seen = !landedHere || location.pathname !== "/" || !!location.hash || sessionStorage.getItem("jj-intro") === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; /* 안내 페이지로 바로 들어왔거나 첫 화면의 특정 자리(#inquiry 등)로 온 사람은 모션 없이 바로 본다 — 홈페이지에만 있는 조건 */
+        if (!seen) sessionStorage.setItem("jj-intro", "1");
+      } catch { /* 저장소를 못 쓰면 모션 없이 */ }
       if (seen) return;
       go.current = true;
     }
@@ -123,8 +136,16 @@ export function LogoIntro() {
   }, []);
   useEffect(() => {
     if (stage !== "out" && stage !== "fly") return;
-    const t = setTimeout(() => setStage("off"), stage === "fly" ? 860 : 480);
+    const t = setTimeout(() => setStage("off"), stage === "fly" ? FLY_MS + 100 : 480);
     return () => clearTimeout(t);
+  }, [stage]);
+  /* 닫기 — 아무 키(Esc 포함)나 휠. 누른 키는 가로채지 않는다(Tab 은 그대로 다음 자리로 간다). */
+  useEffect(() => {
+    if (stage !== "on") return;
+    const close = () => { clearTimeout(wait.current); setStage("out"); };
+    window.addEventListener("keydown", close);
+    window.addEventListener("wheel", close, { passive: true });
+    return () => { window.removeEventListener("keydown", close); window.removeEventListener("wheel", close); };
   }, [stage]);
   /* 모션이 끝나면 로고가 작아지면서 헤더의 로고 자리로 날아가 앉는다. 자리를 못 찾으면 그냥 흐려진다. */
   const land = () => {
@@ -138,7 +159,7 @@ export function LogoIntro() {
       const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2), t0 = performance.now();
       logo.style.transformOrigin = "50% 50%";
       const step = (now: number) => { // 다른 움직임처럼 한 장면씩 직접 옮긴다
-        const p = Math.max(0, Math.min(1, (now - t0) / 720)), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        const p = Math.max(0, Math.min(1, (now - t0) / FLY_MS)), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         logo.style.transform = `translate(${dx * e}px, ${dy * e}px) scale(${1 + (k - 1) * e})`;
         if (p < 1) fly.current = requestAnimationFrame(step);
       };

@@ -183,6 +183,13 @@
   text-underline-offset: 3px;
 }
 
+/* 손가락으로 누르는 화면 — 글 속 링크는 줄 간격을 그대로 두고 누르는 자리만 위아래로 넓힌다 */
+@media (pointer: coarse), (max-width: 640px) {
+  .recruit-lede a {
+    padding-block: 13px;
+  }
+}
+
 .jobs {
   margin-top: 24px;
 }

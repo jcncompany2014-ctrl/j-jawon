@@ -1,21 +1,28 @@
 'use client';
 
-import Image from 'next/image';
 import { useRef, useState, useSyncExternalStore, useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { COMPANY, CONTACT_INFO, INQUIRY_CYCLES, INQUIRY_TYPES, INQUIRY_VOLUMES } from '@/lib/content';
-import { PHOTOS } from '@/lib/images';
+import {
+  COMPANY,
+  CONTACT_INFO,
+  INQUIRY_CYCLES,
+  INQUIRY_FIELDS,
+  INQUIRY_TOPICS,
+  INQUIRY_TYPES,
+  INQUIRY_VOLUMES,
+  PRIVACY,
+  type InquiryTopic,
+} from '@/lib/content';
+import { INQUIRY_LIMITS, INQUIRY_TRAP } from '@/lib/inquiry';
 import { EASE_OUT } from './motion-primitives';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 const EMPTY = { company: '', person: '', phone: '', email: '', notes: '' };
 type Field = keyof typeof EMPTY;
+/** 보내지 못한 까닭. call 이면 전화번호를 같이 안내한다(입력을 고치면 되는 경우는 안내하지 않는다). */
+type Problem = { text: string; call: boolean };
 
-const STEPS = [
-  { no: '01', label: '품목' },
-  { no: '02', label: '물량 · 주기' },
-  { no: '03', label: '연락처' },
-] as const;
+const STEP_NOS = ['01', '02', '03'] as const;
 
 const TEL = COMPANY.tel.replace(/-/g, '');
 
@@ -33,56 +40,67 @@ const useEnhanced = () =>
  *
  * - 모든 입력은 처음부터 DOM 에 있다. 스크립트가 붙기 전에는 세 단계가 모두 펼쳐져 있고,
  *   붙은 뒤에야 한 단계씩 보여 준다(단계 이동은 덧붙인 기능).
- * - API 계약은 그대로: { company, person, phone, email, type, message }. 품목 선택이 type 이 되고,
- *   물량·주기·메모는 message 로 들어간다.
- * - 가격·예상 견적은 계산하지 않는다. 받는 곳(INQUIRY_WEBHOOK_URL)이 없으면 API 가 503 을 주고,
+ * - 고른 값(주제·품목·물량·주기)은 키로 보내고, 받는 쪽에 전할 글(type·message)은 서버가 만든다 —
+ *   자바스크립트 없이 제출된 폼과 같은 길을 지나 같은 모양이 된다.
+ * - 맨 위의 문의 주제는 단계와 상관없이 늘 보인다. "증빙 서류 요청"·"샘플 리포트 받기" 버튼은
+ *   그 주제를 골라 둔 채 2단계(요청 내용)를 연다.
+ * - 가격·예상 견적은 계산하지 않는다. 받는 곳(INQUIRY_WEBHOOK_URL)이 없거나 전달이 실패하면
  *   접수된 척하지 않고 전화번호를 안내한다 — 문의가 조용히 사라지는 쪽이 더 나쁘다.
+ * - 개인정보: 3단계에서 무엇을 왜 받는지 알리고 동의를 받는다(필수). 자세한 것은 /privacy.
  */
 export function Inquiry() {
   const enhanced = useEnhanced();
   const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
+  const [topic, setTopic] = useState<InquiryTopic>('quote');
   const [materials, setMaterials] = useState<string[]>([]);
   const [volume, setVolume] = useState<string | null>(null);
   const [cycle, setCycle] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY);
+  const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Problem | null>(null);
   const stepRefs = useRef<(HTMLFieldSetElement | null)[]>([]);
   const mainRef = useRef<HTMLDivElement>(null);
+  const trapRef = useRef<HTMLInputElement>(null);
 
   const set = (k: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   // ── 요약(견적 요청서)에 쓰는 값 ──
+  const topicItem = INQUIRY_TOPICS.find((t) => t.key === topic) ?? INQUIRY_TOPICS[0];
+  const asking = topic === 'quote';
+  const steps = STEP_NOS.map((no, i) => ({ no, label: ['품목', asking ? '물량 · 주기' : '요청 내용', '연락처'][i] }));
   const picked = INQUIRY_TYPES.filter((t) => materials.includes(t.key));
   const once = cycle === 'once';
   const vol = INQUIRY_VOLUMES.find((v) => v.key === volume);
   const volText = vol ? `${once ? '총' : '월'} ${vol.label}톤` : null;
   const cycleText = INQUIRY_CYCLES.find((c) => c.key === cycle)?.label ?? null;
   const required = [form.company, form.person, form.phone].filter((v) => v.trim()).length;
-  const anySet = !!(picked.length || volText || cycleText || form.notes.trim() || required || form.email.trim());
+  const anySet = !!(!asking || picked.length || volText || cycleText || form.notes.trim() || required || form.email.trim());
 
-  const type = picked.length ? picked.map((t) => t.type).join(' · ') : null;
-  const message = [
-    picked.length && `품목: ${picked.map((t) => t.label).join(', ')}`,
-    volText && `${once ? '총' : '월'} 예상 물량: ${vol!.label}톤`,
-    cycleText && `반출 주기: ${cycleText}`,
-    form.notes.trim() && `메모: ${form.notes.trim()}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
+  // 화면 낭독기에는 선택(주제·품목·물량·주기)이 바뀔 때만 알린다 — 타이핑마다 읽으면 시끄럽다.
+  const live = `요청서: 주제 ${topicItem.label}, 품목 ${picked.length ? picked.map((t) => t.label).join(', ') : '미선택'}, 물량 ${volText ?? '미선택'}, 주기 ${cycleText ?? '미선택'}`;
 
-  // 화면 낭독기에는 선택(품목·물량·주기)이 바뀔 때만 알린다 — 타이핑마다 읽으면 시끄럽다.
-  const live = `요청서: 품목 ${picked.length ? picked.map((t) => t.label).join(', ') : '미선택'}, 물량 ${volText ?? '미선택'}, 주기 ${cycleText ?? '미선택'}`;
-
-  // 사업 카드에서 넘어오면 그 품목을 1단계에 미리 골라 둔다. 단계는 1단계 그대로 — 고른 것이 보여야 한다.
+  // 다른 섹션의 버튼에서 넘어올 때(InquiryLink 가 보내는 신호).
+  // - 사업 카드: 그 품목을 1단계에 미리 골라 둔다. 단계는 1단계 그대로 — 고른 것이 보여야 한다.
+  // - 증빙 서류 요청 · 샘플 리포트 받기: 그 주제를 골라 두고, 무엇이 필요한지 적는 2단계를 연다.
   useEffect(() => {
     const onPick = (e: Event) => {
-      const key = (e as CustomEvent<{ material?: string }>).detail?.material;
-      if (!key || !INQUIRY_TYPES.some((t) => t.key === key)) return;
-      setMaterials([key]);
-      setStep(0);
+      const d = (e as CustomEvent<{ material?: string; topic?: string }>).detail ?? {};
+      const t = INQUIRY_TOPICS.find((x) => x.key === d.topic);
+      const m = INQUIRY_TYPES.find((x) => x.key === d.material);
+      if (!t && !m) return;
+      if (m) {
+        setTopic('quote');
+        setMaterials([m.key]);
+        setStep(0);
+      } else if (t) {
+        setTopic(t.key);
+        setStep(t.key === 'quote' ? 0 : 1);
+      }
+      // 방금 보낸 뒤라면 새 양식으로 돌아온다.
+      setStatus((s) => (s === 'sent' ? 'idle' : s));
     };
     window.addEventListener('jj:inquiry', onPick);
     return () => window.removeEventListener('jj:inquiry', onPick);
@@ -124,8 +142,9 @@ export function Inquiry() {
     }
     setStatus('sending');
     setError(null);
+    let res: Response;
     try {
-      const res = await fetch('/api/inquiry', {
+      res = await fetch('/api/inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -133,30 +152,61 @@ export function Inquiry() {
           person: form.person,
           phone: form.phone,
           email: form.email,
-          type,
-          message,
+          topic,
+          materials,
+          volume: volume ?? '',
+          cycle: cycle ?? '',
+          notes: form.notes,
+          consent,
+          [INQUIRY_TRAP]: trapRef.current?.value ?? '',
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? '보내지 못했습니다.');
-      setStatus('sent');
-    } catch (err) {
+    } catch {
+      // 요청이 서버에 닿지 못했다(인터넷 끊김 등).
       setStatus('error');
-      setError(err instanceof Error ? err.message : '보내지 못했습니다.');
+      setError({ text: '문의를 보내지 못했습니다. 인터넷 연결을 확인하고 다시 보내 주세요.', call: true });
+      return;
     }
+    if (res.ok) {
+      setStatus('sent');
+      return;
+    }
+    const data = (await res.json().catch(() => ({}))) as { error?: string; call?: boolean };
+    setStatus('error');
+    // 서버가 까닭을 알려 주지 못하면(응답이 깨졌거나 서버 오류) 전화로 안내한다.
+    setError({ text: data.error ?? '문의를 보내지 못했습니다.', call: data.call ?? true });
   }
 
   function reset() {
     setForm(EMPTY);
+    setTopic('quote');
     setMaterials([]);
     setVolume(null);
     setCycle(null);
+    setConsent(false);
     setStep(0);
     setStatus('idle');
     setError(null);
   }
 
   const hide = (i: number) => enhanced && step !== i;
+
+  // 메모 칸. 주제에 따라 이름과 예시가 바뀌고, 서류·리포트 요청이면 2단계의 맨 앞에 온다.
+  const memo = (
+    <label className="field inq-memo">
+      <span>
+        {topicItem.memo} <em>선택</em>
+      </span>
+      <textarea
+        rows={3}
+        name="notes"
+        maxLength={INQUIRY_LIMITS.notes}
+        placeholder={topicItem.memoEg}
+        value={form.notes}
+        onChange={set('notes')}
+      />
+    </label>
+  );
   const today = enhanced
     ? new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\.\s?/g, '.').replace(/\.$/, '')
     : '';
@@ -224,10 +274,43 @@ export function Inquiry() {
             >
               <div className="inq-main" ref={mainRef}>
                 {/* 단계 표시 — 스크립트가 붙으면 눌러서 이동할 수 있다 */}
+                {/* 덫 — 사람에게는 안 보이고 읽히지도 않는 칸. 값이 들어오면 서버가 전달하지 않는다. */}
+                <div className="inq-trap" aria-hidden="true">
+                  <label>
+                    이 칸은 비워 두세요
+                    <input ref={trapRef} type="text" name={INQUIRY_TRAP} tabIndex={-1} autoComplete="off" defaultValue="" />
+                  </label>
+                </div>
+
+                {/* ── 문의 주제 — 단계와 상관없이 늘 보인다 ── */}
+                <fieldset className="inq-topic">
+                  <legend className="figtag">문의 주제</legend>
+                  <div className="cyc">
+                    {INQUIRY_TOPICS.map((t) => (
+                      <label key={t.key} className={`cyc-opt${topic === t.key ? ' is-on' : ''}`}>
+                        <input
+                          type="radio"
+                          name="topic"
+                          value={t.key}
+                          checked={topic === t.key}
+                          onChange={() => setTopic(t.key)}
+                          className="cyc-input"
+                        />
+                        <span>{t.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {topicItem.hint && <p className="inq-topic-hint">{topicItem.hint}</p>}
+                </fieldset>
+
                 <ol className="inq-steps" aria-label="단계">
-                  {STEPS.map((s, i) => {
+                  {steps.map((s, i) => {
                     const done =
-                      i === 0 ? picked.length > 0 : i === 1 ? !!(volText || cycleText) : required === 3;
+                      i === 0
+                        ? picked.length > 0
+                        : i === 1
+                          ? !!(volText || cycleText || (!asking && form.notes.trim()))
+                          : required === 3 && consent;
                     const inner = (
                       <>
                         <span className="inq-step-no num">{s.no}</span>
@@ -272,7 +355,7 @@ export function Inquiry() {
                     {INQUIRY_TYPES.map((t) => {
                       const on = materials.includes(t.key);
                       return (
-                        <label key={t.key} className={`mat${on ? ' is-on' : ''}${t.photo ? '' : ' is-etc'}`}>
+                        <label key={t.key} className={`mat${on ? ' is-on' : ''}`}>
                           <input
                             type="checkbox"
                             name="material"
@@ -281,21 +364,6 @@ export function Inquiry() {
                             onChange={() => toggle(t.key)}
                             className="mat-input"
                           />
-                          <span className={`mat-photo${on && t.photo ? ' vf' : ''}`} aria-hidden="true">
-                            {t.photo ? (
-                              <Image
-                                src={`/images/${t.photo}.webp`}
-                                alt=""
-                                fill
-                                sizes="(max-width: 640px) 50vw, (max-width: 1080px) 33vw, 260px"
-                                placeholder="blur"
-                                blurDataURL={PHOTOS[t.photo].blurDataURL}
-                                style={{ objectFit: 'cover' }}
-                              />
-                            ) : (
-                              <span className="mat-etc-mark">+</span>
-                            )}
-                          </span>
                           <span className="mat-body">
                             <span className="mat-label">{t.label}</span>
                             <span className="mat-en">{t.hint ?? t.en}</span>
@@ -318,9 +386,12 @@ export function Inquiry() {
                 >
                   <legend className="inq-legend">
                     <span className="figtag">단계 02</span>
-                    얼마나, 얼마나 자주 나오나요?
+                    {topicItem.ask}
                   </legend>
-                  <p className="inq-hint">대략이면 충분합니다. 정확한 물량은 현장 실사 때 함께 확인합니다.</p>
+                  <p className="inq-hint">{topicItem.askHint}</p>
+
+                  {/* 서류·리포트 요청이면 무엇이 필요한지 적는 칸이 먼저 온다 */}
+                  {!asking && memo}
 
                   <fieldset className="inq-q">
                     <legend>
@@ -370,18 +441,7 @@ export function Inquiry() {
                     </div>
                   </fieldset>
 
-                  <label className="field">
-                    <span>
-                      현장 위치 · 품목 상세 <em>선택</em>
-                    </span>
-                    <textarea
-                      rows={3}
-                      name="notes"
-                      placeholder="예) 인천 남동구 공장, 프레스 공정에서 나오는 철스크랩. 매월 말 반출 희망"
-                      value={form.notes}
-                      onChange={set('notes')}
-                    />
-                  </label>
+                  {asking && memo}
                 </fieldset>
 
                 {/* ── 3단계: 연락처 ── */}
@@ -403,23 +463,64 @@ export function Inquiry() {
                       <span>
                         회사명 <em>필수</em>
                       </span>
-                      <input required name="company" autoComplete="organization" placeholder="(주)000" value={form.company} onChange={set('company')} />
+                      <input required name="company" autoComplete="organization" maxLength={INQUIRY_LIMITS.company} placeholder="회사 이름" value={form.company} onChange={set('company')} />
                     </label>
                     <label className="field">
                       <span>
                         담당자 · 부서 <em>필수</em>
                       </span>
-                      <input required name="person" autoComplete="name" placeholder="홍길동 / 구매팀" value={form.person} onChange={set('person')} />
+                      <input required name="person" autoComplete="name" maxLength={INQUIRY_LIMITS.person} placeholder="홍길동 / 구매팀" value={form.person} onChange={set('person')} />
                     </label>
                     <label className="field">
                       <span>
                         연락처 <em>필수</em>
                       </span>
-                      <input required type="tel" name="phone" autoComplete="tel" placeholder="010-0000-0000" value={form.phone} onChange={set('phone')} />
+                      <input required type="tel" name="phone" autoComplete="tel" maxLength={INQUIRY_LIMITS.phone} placeholder="010-0000-0000" value={form.phone} onChange={set('phone')} />
                     </label>
                     <label className="field">
                       <span>이메일</span>
-                      <input type="email" name="email" autoComplete="email" placeholder="name@company.com" value={form.email} onChange={set('email')} />
+                      <input type="email" name="email" autoComplete="email" maxLength={INQUIRY_LIMITS.email} placeholder="name@company.com" value={form.email} onChange={set('email')} />
+                    </label>
+                  </div>
+
+                  {/* 개인정보 수집·이용 안내와 동의 — 무엇을, 왜, 언제까지. 자세한 것은 처리방침. */}
+                  <div className="inq-consent">
+                    <p className="inq-consent-h">개인정보 수집·이용 안내</p>
+                    <dl className="inq-consent-list">
+                      <div>
+                        <dt>받는 항목</dt>
+                        <dd>
+                          {INQUIRY_FIELDS.required.join(', ')} (필수) · {INQUIRY_FIELDS.optional.join(', ')} (선택)
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>쓰는 곳</dt>
+                        <dd>문의에 답하고 견적을 상담하는 데만 씁니다.</dd>
+                      </div>
+                      <div>
+                        <dt>보관</dt>
+                        <dd>{PRIVACY.retention}</dd>
+                      </div>
+                    </dl>
+                    <p className="inq-consent-note">
+                      동의하지 않으셔도 됩니다. 그때는 온라인 문의 대신 전화(<a href={`tel:${TEL}`}>{COMPANY.tel}</a>)로 문의해 주세요.
+                      자세한 내용은{' '}
+                      <a href="/privacy" target="_blank" rel="noopener">
+                        개인정보 처리방침<span className="sr-only"> (새 창)</span>
+                      </a>
+                      에 있습니다.
+                    </p>
+                    <label className="inq-agree">
+                      <input
+                        type="checkbox"
+                        name="consent"
+                        required
+                        checked={consent}
+                        onChange={(e) => setConsent(e.target.checked)}
+                      />
+                      <span>
+                        위 내용을 확인했고, 개인정보 수집·이용에 동의합니다 <em>필수</em>
+                      </span>
                     </label>
                   </div>
                 </fieldset>
@@ -440,10 +541,11 @@ export function Inquiry() {
 
                 {!anySet && <p className="rfq-blank">고른 항목이 여기에 차례로 적힙니다.</p>}
                 <dl className="rfq-list">
+                  {!asking && <RfqRow k="주제" v={topicItem.label} />}
                   <RfqRow k="품목" v={picked.length ? picked.map((t) => t.label).join(' · ') : null} />
                   <RfqRow k={once ? '총 물량' : '월 물량'} v={volText} />
                   <RfqRow k="주기" v={cycleText} />
-                  <RfqRow k="현장 · 상세" v={form.notes.trim() || null} clamp />
+                  <RfqRow k={asking ? '현장 · 상세' : '요청 내용'} v={form.notes.trim() || null} clamp />
                   <RfqRow k="회사" v={form.company.trim() || null} req />
                   <RfqRow k="담당" v={form.person.trim() || null} req />
                   <RfqRow k="연락처" v={form.phone.trim() || null} req />
@@ -456,7 +558,9 @@ export function Inquiry() {
                       <i key={i} className={i < required ? 'is-on' : undefined} />
                     ))}
                   </span>
-                  <span className="figtag num">필수 {required} / 3</span>
+                  <span className="figtag num">
+                    필수 {required} / 3{required === 3 && (consent ? ' · 동의함' : ' · 동의 필요')}
+                  </span>
                 </div>
 
                 <p className="rfq-note">
@@ -466,21 +570,23 @@ export function Inquiry() {
                 {error && (
                   <div className="rfq-error" role="alert">
                     <p>
-                      <b>{error}</b>
+                      <b>{error.text}</b>
                     </p>
-                    <p>
-                      지금은 전화로 접수해 주세요 —{' '}
-                      <a href={`tel:${TEL}`} className="num">
-                        {COMPANY.tel}
-                      </a>
-                    </p>
+                    {error.call && (
+                      <p>
+                        번거로우시겠지만 전화로 접수해 주세요 —{' '}
+                        <a href={`tel:${TEL}`} className="num">
+                          {COMPANY.tel}
+                        </a>
+                      </p>
+                    )}
                   </div>
                 )}
 
                 <div className="rfq-actions">
                   {enhanced && step < 2 ? (
                     <button type="button" className="btn rfq-btn" onClick={() => go(step + 1)}>
-                      <span>다음 · {STEPS[step + 1].label}</span>
+                      <span>다음 · {steps[step + 1].label}</span>
                       <span className="arrow" aria-hidden="true">→</span>
                     </button>
                   ) : (
@@ -501,7 +607,10 @@ export function Inquiry() {
                 </div>
 
                 <p className="rfq-consent">
-                  보내시면 회신 목적의 개인정보 수집·이용에 동의한 것으로 봅니다. 다른 용도로 쓰지 않습니다.
+                  적어 주신 내용은 문의 답변과 상담에만 씁니다.{' '}
+                  <a href="/privacy" target="_blank" rel="noopener">
+                    개인정보 처리방침<span className="sr-only"> (새 창)</span>
+                  </a>
                 </p>
               </aside>
             </motion.form>

@@ -1,5 +1,6 @@
 import { CERTS, CLIENTS, RECORDS } from '@/lib/content';
 import { Reveal } from './motion-primitives';
+import { InquiryLink } from './InquiryLink';
 
 /**
  * 허가·실적 — 구매 심사 담당자가 확인하는 순서대로. 허가가 먼저, 그다음 해 본 일,
@@ -26,10 +27,11 @@ export function Proof() {
             <p className="lede">
               그래서 허가 범위와 처리 실적을 문서로 관리합니다. 구매 심사·입찰에 필요한 증빙은 요청 당일 제출합니다.
             </p>
-            <a href="#inquiry" className="btn btn-line dark">
+            {/* 문의 양식이 "증빙 서류 요청" 주제로 열린다 */}
+            <InquiryLink topic="docs" className="btn btn-line dark">
               <span>증빙 서류 요청</span>
               <span className="arrow" aria-hidden="true">→</span>
-            </a>
+            </InquiryLink>
           </div>
         </header>
 
@@ -109,7 +111,7 @@ export function Proof() {
           <div className="sheet-band">
             <div className="sheet-label">
               <h3 className="figtag">거래처</h3>
-              <p>로고 제공 시 교체</p>
+              <p>업종별</p>
             </div>
             <div className="logo-wall">
               <ul className="logo-grid">

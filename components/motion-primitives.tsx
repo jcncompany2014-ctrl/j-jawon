@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { motion, useInView, useReducedMotion } from 'motion/react';
 
 /**
@@ -10,7 +10,34 @@ import { motion, useInView, useReducedMotion } from 'motion/react';
  * 서버 HTML 과 클라이언트가 어긋나 하이드레이션 오류가 난다. 대신
  *   - MotionRoot 의 <MotionConfig reducedMotion="user"> 가 transform 애니메이션을 즉시 끝내고
  *   - globals.css 의 미디어쿼리가 가려 둔 줄·사진(clip-path, transform)을 처음부터 보이게 한다.
+ *
+ * 서버 HTML 은 언제나 "다 보이는" 모습이다. 가리는 것은 자바스크립트가 돌기 시작한 뒤, 그것도
+ * 아직 화면 아래에 있는 것만이다(useRevealed). 그래서 자바스크립트가 안 돌거나 늦어도 본문이
+ * 비지 않고, 인쇄할 때는 globals.css 의 @media print 가 가려 둔 것을 다시 편다.
  */
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+/**
+ * 지금 보여야 하는가. 처음(서버·첫 클라이언트 렌더)에는 true.
+ * 마운트 직후 요소가 화면 아래에 있으면 false 로 "장전"하고, 화면에 들어오면 다시 true 가 된다.
+ * 이미 화면 안이나 위에 있는 것은 건드리지 않는다 — 보이던 것이 깜빡 사라지지 않게.
+ */
+export function useRevealed(
+  ref: RefObject<Element | null>,
+  { amount = 0.2, margin }: { amount?: number | 'some' | 'all'; margin?: string } = {}
+) {
+  const [armed, setArmed] = useState(false);
+  const inView = useInView(ref, { once: true, amount, margin: margin as never });
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (el && el.getBoundingClientRect().top >= window.innerHeight) setArmed(true);
+  }, [ref]);
+  return !armed || inView;
+}
+
+/** 장전(숨김)은 한 번에, 등장만 움직인다. */
+const SNAP = { duration: 0 } as const;
 
 /** 감속 곡선 — 사이트 전체가 이 두 개만 쓴다. */
 export const EASE = [0.22, 0.61, 0.36, 1] as const;
@@ -31,15 +58,18 @@ export function Reveal({
   style?: React.CSSProperties;
 }) {
   const MotionTag = motion[Tag] as typeof motion.div;
+  const ref = useRef<HTMLDivElement>(null);
+  const shown = useRevealed(ref, { amount: 0.15, margin: '0px 0px -6% 0px' });
 
   return (
     <MotionTag
+      ref={ref}
+      data-rv=""
       className={className}
       style={style}
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15, margin: '0px 0px -6% 0px' }}
-      transition={{ duration: 0.62, delay, ease: EASE }}
+      initial={false}
+      animate={shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 }}
+      transition={shown ? { duration: 0.62, delay, ease: EASE } : SNAP}
     >
       {children}
     </MotionTag>
@@ -79,6 +109,8 @@ export function RevealText({
           <span key={i} className="rt-line">
             <span className="rt-inner rt-css" style={{ '--d': `${(delay + i * stagger).toFixed(2)}s` } as React.CSSProperties}>
               {l}
+              {/* 줄 사이의 띄어쓰기. 화면에서는 줄이 바뀌어 안 보이고, 화면 읽기와 검색이 낱말을 붙여 읽지 않게 한다. */}
+              {i < lines.length - 1 && ' '}
             </span>
           </span>
         ))}
@@ -86,24 +118,44 @@ export function RevealText({
     );
   }
 
-  const MotionTag = motion[Tag] as typeof motion.span;
+  return (
+    <RevealLines lines={lines} as={Tag} className={className} delay={delay} stagger={stagger} />
+  );
+}
 
-  const trigger = { initial: 'hidden', whileInView: 'show', viewport: { once: true, amount: 0.3 } };
+function RevealLines({
+  lines,
+  as: Tag,
+  className,
+  delay,
+  stagger,
+}: {
+  lines: React.ReactNode[];
+  as: 'span' | 'h1' | 'h2' | 'h3' | 'p';
+  className?: string;
+  delay: number;
+  stagger: number;
+}) {
+  // 관찰은 잘리지 않는 바깥 요소에서(위 설명).
+  const ref = useRef<HTMLElement>(null);
+  const shown = useRevealed(ref, { amount: 0.3 });
 
   return (
-    <MotionTag className={className} {...trigger}>
+    <Tag ref={ref as never} className={className}>
       {lines.map((l, i) => (
         <span key={i} className="rt-line">
           <motion.span
             className="rt-inner"
-            variants={{ hidden: { y: '108%' }, show: { y: '0%' } }}
-            transition={{ duration: 0.9, delay: delay + i * stagger, ease: EASE_OUT }}
+            initial={false}
+            animate={{ y: shown ? '0%' : '108%' }}
+            transition={shown ? { duration: 0.9, delay: delay + i * stagger, ease: EASE_OUT } : SNAP}
           >
             {l}
+            {i < lines.length - 1 && ' '}
           </motion.span>
         </span>
       ))}
-    </MotionTag>
+    </Tag>
   );
 }
 
@@ -126,29 +178,58 @@ export function RevealImage({
   // 관찰은 잘리지 않는 바깥 요소에서 한다. 처음부터 clip-path 로 다 잘린 요소를 관찰하면
   // 보이는 면적이 0이라 "화면 밖"으로만 판정돼 사진이 영영 안 나타난다(RevealText 와 같은 함정).
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.2 });
-  const shown = inView;
+  const shown = useRevealed(ref, { amount: 0.2 });
   const hidden = from === 'left' ? 'inset(0 100% 0 0)' : 'inset(100% 0 0 0)';
   return (
     <div ref={ref} className={className}>
       <motion.div
         className="ri-clip"
         style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}
-        initial={{ clipPath: hidden }}
+        initial={false}
         animate={{ clipPath: shown ? 'inset(0 0 0 0)' : hidden }}
-        transition={{ duration: 1.1, delay, ease: EASE_OUT }}
+        transition={shown ? { duration: 1.1, delay, ease: EASE_OUT } : SNAP}
       >
         <motion.div
           className="ri-scale"
           style={{ position: 'absolute', inset: 0 }}
-          initial={{ scale: 1.12 }}
+          initial={false}
           animate={{ scale: shown ? 1 : 1.12 }}
-          transition={{ duration: 1.6, delay, ease: EASE_OUT }}
+          transition={shown ? { duration: 1.6, delay, ease: EASE_OUT } : SNAP}
         >
           {children}
         </motion.div>
       </motion.div>
     </div>
+  );
+}
+
+/**
+ * 화면에 들어오면 왼쪽(기본)에서부터 자라는 막대. 크기와 색은 className 이 정한다.
+ */
+export function Grow({
+  className,
+  style,
+  delay = 0,
+  duration = 1.1,
+}: {
+  className?: string;
+  style?: React.CSSProperties;
+  delay?: number;
+  duration?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  // 폭이 0으로 줄어든 막대는 관찰이 안 되므로(면적 0) 등장 판정은 느슨하게 — 조금이라도 들어오면.
+  const shown = useRevealed(ref, { amount: 'some' });
+  return (
+    <motion.span
+      ref={ref}
+      data-grow=""
+      className={className}
+      style={style}
+      initial={false}
+      animate={{ scaleX: shown ? 1 : 0 }}
+      transition={shown ? { duration, delay, ease: EASE_OUT } : SNAP}
+    />
   );
 }
 
@@ -172,6 +253,7 @@ export function Counter({
 
   // 움직임이 허용되면 마운트 직후 0으로 장전한다(아직 화면 밖이라 보이지 않는다).
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 서버 HTML 에는 최종값을 두고, 움직임이 허용된 기기에서만 마운트 뒤에 0 으로 되돌린다.
     if (reduced === false) setDisplay(0);
   }, [reduced]);
 

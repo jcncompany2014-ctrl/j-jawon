@@ -9,7 +9,7 @@ import { Reveal, RevealImage } from './motion-primitives';
  * 확인된 배치도가 아니다.
  *
  * 지도는 키 없이 쓸 수 있는 구글 지도 임베드(흑백), 길 안내는 국내에서 실제로 쓰는
- * 네이버·카카오로 넘긴다.
+ * 네이버·카카오로 넘긴다. 두 링크 모두 lib/content.ts 의 장소 주소 하나씩을 쓴다(안내 페이지와 같은 곳).
  */
 export function Visit() {
   const q = encodeURIComponent(COMPANY.address);
@@ -20,9 +20,9 @@ export function Visit() {
           <div className="visit-side">
             <p className="kicker">오시는 길</p>
             <h2 className="display visit-title">
-              인천광역시 서해구
+              {COMPANY.addressParts.region} {COMPANY.addressParts.locality}
               <br />
-              봉수대로 245
+              {COMPANY.addressParts.street}
             </h2>
             <dl className="visit-list">
               {ACCESS.map((a) => (
@@ -33,7 +33,7 @@ export function Visit() {
               ))}
             </dl>
             <div className="visit-links">
-              <a className="btn btn-line dark" href={`https://map.naver.com/p/search/${q}`} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn-line dark" href={COMPANY.naverPlace} target="_blank" rel="noopener noreferrer">
                 <span>네이버 지도</span>
                 <span className="arrow" aria-hidden="true">↗</span>
                 <span className="sr-only">(새 창)</span>

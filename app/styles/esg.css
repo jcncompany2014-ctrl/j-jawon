@@ -187,6 +187,17 @@
   letter-spacing: -0.02em;
 }
 
+/* 숫자를 어떻게 셈했는지 — 계산식 바로 아래 작은 글씨 */
+.calc-note {
+  margin-top: 14px;
+  max-width: 62ch;
+  padding-top: 12px;
+  border-top: 1px solid var(--esg-rule);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--esg-2);
+}
+
 /* ── 자원순환 고리 ─────────────────────────────────────────────────── */
 
 .loop {

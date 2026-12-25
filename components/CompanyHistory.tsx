@@ -1,8 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { useInView } from 'motion/react';
 import { HISTORY } from '@/lib/content';
+import { useRevealed } from './motion-primitives';
 
 /**
  * 연혁 — 실제 축척의 연도 자(1눈금 = 1년) 위에 사건을 찍고, 지시선으로 같은 폭의 칸에
@@ -14,6 +14,9 @@ import { HISTORY } from '@/lib/content';
  *
  * 동작 줄이기는 CSS(@media prefers-reduced-motion)가 처음부터 완성 상태로 둔다 — 렌더에서
  * 갈라지면 서버(설정을 모름)와 첫 클라이언트 렌더가 어긋난다.
+ *
+ * 서버 HTML 은 완성된 모습(data-in="true")이다. 자바스크립트가 돌고, 아직 화면 아래에 있을 때만
+ * "false" 로 접어 두었다가 들어오면 편다 — 자바스크립트가 안 돌아도, 인쇄해도 연혁이 보인다.
  */
 
 const FIRST = Number(HISTORY[0].year);
@@ -24,12 +27,13 @@ const at = (y: number) => ((y - FIRST) / SPAN) * 100;
 
 export function CompanyHistory() {
   const ref = useRef<HTMLDivElement>(null);
-  const seen = useInView(ref, { once: true, amount: 0.3 });
+  const seen = useRevealed(ref, { amount: 0.3 });
   const n = HISTORY.length;
 
   return (
     <div ref={ref} className="co-hist" data-in={seen ? 'true' : 'false'}>
       <div className="co-hist-head">
+        {/* 회사 섹션의 제목(h2) 아래 소제목 */}
         <h3 className="figtag co-hist-title">
           연혁 {FIRST} — {LAST}
         </h3>

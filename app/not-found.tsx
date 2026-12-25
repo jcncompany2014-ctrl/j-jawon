@@ -21,10 +21,12 @@ export default function NotFound() {
               주소가 바뀌었거나 잘못 입력되었습니다. 첫 화면으로 가거나 아래 안내에서 찾아 주세요.
             </p>
             <div className="g-cta" style={{ paddingBottom: 'clamp(44px, 6vw, 84px)' }}>
-              <Link className="btn btn-white" href="/">
+              {/* 첫 화면의 코드(움직임 라이브러리)를 미리 받지 않게 prefetch 를 끈다 */}
+              <Link className="btn btn-white" href="/" prefetch={false}>
                 <span>첫 화면으로</span>
                 <span className="arrow" aria-hidden="true">→</span>
               </Link>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 첫 화면은 새로 불러온다(<Link> 는 첫 화면 코드를 미리 받아 온다) */}
               <a className="btn btn-line" href="/#inquiry">
                 <span>견적 문의</span>
               </a>

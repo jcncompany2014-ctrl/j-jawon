@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-`npm run build` 로 프로덕션 빌드, `npm run typecheck` 로 타입 검사.
+`npm run build` 로 프로덕션 빌드, `npm run typecheck` 로 타입 검사, `npm run lint` 로 ESLint(Next 16 에서 `next lint` 가 없어져 ESLint 를 직접 돌린다).
 
 ## 환경변수
 
@@ -31,11 +31,18 @@ npm run dev
 
 | 이름 | 용도 |
 | --- | --- |
-| `INQUIRY_WEBHOOK_URL` | 견적문의 폼 수신 endpoint (Slack Incoming Webhook, Make/Zapier, 사내 CRM 등) |
+| `INQUIRY_WEBHOOK_URL` | 견적문의 폼 수신 endpoint (Slack Incoming Webhook, Google Chat, Discord, Make/Zapier, 사내 수신 주소 등) |
 
 > **배포 전 반드시 설정할 것.** 미설정 시 `/api/inquiry` 는 503을 반환하고 폼은
-> "온라인 접수가 아직 연결되지 않았습니다 — 전화로 연락 주세요" 를 노출한다.
+> "지금은 온라인 접수를 받을 수 없습니다 — 전화로 접수해 주세요(대표전화)" 를 노출한다.
 > 문의가 조용히 사라지는 것보다 낫다는 판단으로 의도한 동작이다.
+>
+> 수신 주소로는 사람이 그대로 읽는 요약(`text`)이 간다. Slack·Google Chat 은 `text` 만, Discord 는 `content`,
+> 그 밖의 주소에는 `text` 와 칸별 값(`topic`·`company`·`person`·`phone`·`email`·`type`·`message`)이 같이 간다.
+> 수신 서비스를 정하면 `lib/content.ts` 의 `PRIVACY.channel` 에 적는다 — 개인정보 처리방침(`/privacy`)에 나온다.
+>
+> 스팸 방어(`app/api/inquiry/route.ts`): 출처(Origin·Referer) 확인, 숨긴 칸(허니팟), 입력 길이 제한, 같은 곳 10분 5건 제한.
+> 횟수 제한은 서버 메모리에만 있어 서버리스에서는 느슨하다 — 확실히 막으려면 Vercel 방화벽 규칙을 켠다.
 
 ## 구조
 

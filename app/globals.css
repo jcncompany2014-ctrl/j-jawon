@@ -25,7 +25,9 @@
 
   --on-steel: #eef1f3;
   --on-steel-2: rgba(238, 241, 243, 0.68);
-  --on-steel-3: rgba(238, 241, 243, 0.42);
+  /* 어두운 바탕의 셋째 단계 글자. 0.42 였을 때 대비가 3.73:1 이라 작은 글씨 기준(4.5:1)에 못 미쳤다.
+     0.58 이면 steel 위 5.93:1, steel-2 위 5.56:1, steel-3 위 4.99:1. */
+  --on-steel-3: rgba(238, 241, 243, 0.58);
   --steel-rule: rgba(238, 241, 243, 0.12);
 
   /* 공식 로고의 파랑(J) */
@@ -150,6 +152,8 @@ ol {
 
 .on-zinc {
   background: var(--zinc);
+  /* 회색 바탕에서는 셋째 단계 글자색(#66717b)의 대비가 4.12:1 로 모자란다. 이 바탕에서만 한 단계 진하게 — 5.31:1. */
+  --ink-3: #566069;
 }
 
 .on-white {
@@ -437,6 +441,37 @@ html.lenis body {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* 인쇄 — 움직임 재료가 "아직 화면 아래"라고 접어 둔 것을 다시 편다. 인라인 스타일을 이긴다.
+ * (접힌 채로 인쇄하면 화면에 아직 안 나온 문단·사진·막대가 종이에서 빠진다.) */
+@media print {
+  [data-rv] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* 스크롤에 맞춰 나타나는 계량 사진의 이름표 */
+  .pw-label {
+    opacity: 1 !important;
+  }
+
+  .rt-inner,
+  .ri-scale,
+  .ftr-ch,
+  [data-grow] {
+    transform: none !important;
+  }
+
+  .ri-clip {
+    clip-path: none !important;
+  }
+
+  /* 첫 화면 등장(키프레임)이 끝나기 전에 인쇄해도 완성된 모습으로 */
+  [data-intro],
+  .rt-css {
+    animation: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

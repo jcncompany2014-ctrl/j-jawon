@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { COMPANY } from '@/lib/content';
 import { GUIDES, GUIDE_ORDER, type Block, type Guide, type Inline, type Rich } from '@/lib/guides';
+import { PrintOpen } from './PrintOpen';
 
 /**
  * 안내 페이지 한 장. 첫 화면이 도판과 움직임으로 회사를 보여 준다면 여기는 읽는 문서다 —
@@ -157,12 +158,17 @@ const dateKo = (iso: string) => {
 export function GuideDoc({ g }: { g: Guide }) {
   return (
     <article>
+      {/* 인쇄할 때 접힌 질문의 답을 편다 */}
+      <PrintOpen selector=".g-faq details" />
       <header id="top" className="g-hero on-steel">
         <div className="shell">
           <nav aria-label="현재 위치">
             <ol className="g-crumbs figtag">
               <li>
-                <Link href="/">{COMPANY.nameKo}</Link>
+                {/* 첫 화면의 코드(움직임 라이브러리)를 미리 받지 않게 prefetch 를 끈다 */}
+                <Link href="/" prefetch={false}>
+                  {COMPANY.nameKo}
+                </Link>
               </li>
               <li aria-current="page">{g.crumb}</li>
             </ol>
@@ -176,6 +182,8 @@ export function GuideDoc({ g }: { g: Guide }) {
             <div>
               <p className="g-answer">{g.answer}</p>
               <div className="g-cta">
+                {/* 첫 화면으로는 일부러 <a>(새로 불러오기)로 간다 — <Link> 는 첫 화면의 움직임 코드를 여기서 미리 받아 온다. */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 위 설명 */}
                 <a className="btn btn-white" href="/#inquiry">
                   <span>견적 문의</span>
                   <span className="arrow" aria-hidden="true">→</span>
@@ -221,10 +229,11 @@ export function GuideDoc({ g }: { g: Guide }) {
                 {COMPANY.tel}
               </a>
               <p>
-                월~토 07:30~17:00
+                {COMPANY.hoursShort}
                 <br />
                 영업일 기준 24시간 안에 회신합니다.
               </p>
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 위와 같음: 첫 화면은 새로 불러온다 */}
               <a className="btn" href="/#inquiry">
                 <span>견적 문의</span>
                 <span className="arrow" aria-hidden="true">→</span>
