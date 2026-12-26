@@ -14,6 +14,7 @@ import { YearReadout } from './YearReadout';
  *   0.0  사진(영상)이 어둠에서 걷히며 제자리로 내려앉는다
  *   0.2  제목이 줄 단위로 올라온다 / 0.6 설명 / 0.7 버튼
  *   0.5  바닥 표제란이 그어지고, 첫 칸의 숫자가 굴러 오르며 열두 달이 차례로 쌓인다(readout.css)
+ * 처음 로고 화면이 있으면 그동안 멈춰 있다가 로고가 헤더로 떠날 때 시작한다(intro.css).
  * 도중에 스크롤하면 남은 순서를 건너뛰고 최종 상태로. 동작 줄이기면 처음부터 최종 상태.
  */
 
@@ -54,7 +55,7 @@ export function Hero() {
     };
     const onKey = (e: KeyboardEvent) => KEYS.includes(e.key) && go();
     const onScroll = () => window.scrollY > 8 && go();
-    const end = window.setTimeout(() => off(), 2600);
+    const end = window.setTimeout(() => off(), 4800); // 처음 로고 화면(약 2초) 뒤에 시작할 수 있다
     function off() {
       window.clearTimeout(end);
       window.removeEventListener('wheel', go);

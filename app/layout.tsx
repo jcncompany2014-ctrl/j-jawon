@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { COMPANY, FIGURES } from '@/lib/content';
+import { INTRO_BOOT } from '@/lib/intro-boot';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
 
@@ -126,8 +127,10 @@ const JSON_LD = {
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    // data-jj 는 아래 짧은 스크립트가 그리기 전에 붙인다 — 서버 HTML 과 다른 것이 정상이다.
+    <html lang="ko" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT }} />
         <script
           type="application/ld+json"
           // 글 안의 < 를 바꿔 적어 스크립트 태그가 중간에 닫히지 않게 한다.

@@ -9,9 +9,9 @@ const RING = "M442.765 210.194C474.382 210.194 500.169 226.430 500.169 246.336C5
 const J = "M455.444 224.016L455.444 257.968L455.223 260.065L454.567 262.099L453.532 263.945L452.161 265.550L450.505 266.879L448.600 267.879L446.499 268.516L444.333 268.730L431.065 268.730L431.065 262.162L444.368 262.162L445.020 262.099L445.546 261.940L446.020 261.689L446.436 261.355L446.782 260.954L447.038 260.491L447.204 259.985L447.272 259.351L447.272 230.583L432.979 230.583L432.979 224.016Z";
 const MIRROR = "translate(885.54 0) scale(-1 1)"; // 안쪽 타원은 반대 방향으로 그린다
 const SYMBOL = 114.803 / 125; // 모션 그림 폭에서 로고가 차지하는 비율
-// 처음 모션 길이(장면 시간). 실제로는 END / SPEED 초 — 홈페이지는 1.35초 + 헤더로 날아가 앉는 0.6초, 합쳐 1.95초(재어 보니 2초 안쪽).
+// 처음 모션 길이(장면 시간). 실제로는 END / SPEED 초 — 홈페이지는 1.42초 + 헤더로 날아가 앉는 0.5초, 합쳐 2초 안쪽.
 // 장면의 순서와 간격(빛줄기 → 빨강 → J → 이름)은 업무 앱과 같고, 재생 속도와 끝나는 때만 다르다.
-const SPEED = 3, END = 4.06;
+const SPEED = 3, END = 4.26;
 const FLY_MS = 500; // 로고가 헤더 자리로 날아가는 시간
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -25,13 +25,14 @@ type Mote = { x: number; y: number; vx: number; vy: number; t: number; life: num
 /**
  * 로고 화면. play 이면 빛줄기가 타원을 그리고 빨간색이 번지고 J가 드러나는 처음 모션을 한 번 보이고,
  * 아니면 다 그린 로고와 회사 이름, 흐르는 줄만 보인다(불러오는 동안).
+ * hold 는 모션을 시작하기 전 — 바탕만 보이고 로고는 아직 없다(서버가 보낸 첫 화면).
  */
-export function LogoLoader({ play = false, onDone }: { play?: boolean; onDone?: () => void }) {
+export function LogoLoader({ play = false, hold = false, onDone }: { play?: boolean; hold?: boolean; onDone?: () => void }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const root = useRef<HTMLDivElement>(null), done = useRef(onDone);
   useEffect(() => { done.current = onDone; });
   useLayoutEffect(() => {
-    const el = root.current; if (!el) return;
+    const el = root.current; if (!el || hold) return;
     const q = <T extends Element>(s: string) => el.querySelector(s) as T;
     const wrap = q<HTMLDivElement>(".logo-intro-wrap"), svg = q<SVGSVGElement>("svg"), cv = q<HTMLCanvasElement>("canvas"), wiper = q<SVGRectElement>("[data-wipe]"), jrect = q<SVGRectElement>("[data-jclip]");
     if (!play) { // 다 그린 모습으로 바로
@@ -74,16 +75,16 @@ export function LogoLoader({ play = false, onDone }: { play?: boolean; onDone?: 
       once("lit", 1.7, t, () => wrap.classList.add("lit"));
       once("jon", 2.25, t, () => svg.classList.add("jon"));
       once("glint", 2.85, t, () => svg.classList.add("glint"));
-      once("lock", 3.25, t, () => wrap.classList.add("lock"));
+      once("lock", 3.1, t, () => wrap.classList.add("lock"));
       once("done", END, t, () => { wrap.classList.add("idle"); done.current?.(); });
       if (t < END + 1.5) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", size); };
-  }, [play]);
+  }, [play, hold]);
 
   return (
-    <div ref={root} className="logo-intro" role="status" aria-label="불러오는 중">
+    <div ref={root} className={`logo-intro${hold ? " hold" : ""}`} role="status" aria-label="불러오는 중">
       <canvas className="logo-intro-fx" aria-hidden="true" />
       <div className="logo-intro-wrap">
         <svg className="logo-intro-logo" viewBox="380 200 125 92" aria-hidden="true">
@@ -109,66 +110,80 @@ export function LogoLoader({ play = false, onDone }: { play?: boolean; onDone?: 
   );
 }
 
+/** 덮개가 보인 뒤 이만큼 지나서야 코드가 붙으면 로고 모션을 건너뛴다. */
+const LATE_MS = 1000;
+
 /**
  * 첫 화면을 처음 열 때(창마다 한 번) 로고 모션을 보여 주고 헤더 로고 자리로 들어간다. 2초 안쪽.
  * 화면을 누르거나(탭·클릭) 아무 키(Esc 포함)를 누르거나 휠을 굴리면 바로 넘어간다.
- * 움직임 줄이기를 켠 기기, 안내 페이지로 먼저 들어온 사람, 특정 자리(#inquiry 등)로 온 사람에게는 보이지 않는다.
+ *
+ * 이 덮개는 서버가 보낸 HTML 에 처음부터 들어 있다. 보일지는 lib/intro-boot.ts 의 짧은 스크립트가 그리기 전에
+ * 정해 <html data-jj> 에 적는다. 예전처럼 자바스크립트가 붙은 뒤에 덮으면, 첫 화면이 먼저 보였다가 하얀 로고
+ * 화면이 덮고 다시 첫 화면이 나와 번쩍인다.
+ *   wait 덮개만(로고 전) → play 로고 모션 → fly 로고가 헤더로 가는 동안 첫 화면이 시작한다 → 없음 끝
+ * wait·play 동안 첫 화면과 머리띠의 등장은 멈춰 있고, fly 까지 헤더 로고는 숨어 있다(intro.css) — 로고가 둘로 보이지 않게.
  */
 export function LogoIntro() {
-  const [stage, setStage] = useState<"off" | "on" | "fly" | "out">("off");
-  const cover = useRef<HTMLDivElement>(null), wait = useRef<ReturnType<typeof setTimeout> | undefined>(undefined), fly = useRef(0);
-  const go = useRef(false); // 개발 모드는 이 효과를 두 번 돌린다. 한 번 정한 것은 그대로 쓴다.
+  const [stage, setStage] = useState<"wait" | "off" | "on" | "fly" | "out">("wait");
+  const cover = useRef<HTMLDivElement>(null), fly = useRef(0);
   useEffect(() => {
-    if (!go.current) {
-      let seen = true;
-      try {
-        // 이 문서를 처음 연 주소. 안내 페이지로 들어와 사이트 안에서 첫 화면으로 넘어온 사람에게는 틀지 않는다.
-        const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-        const landedHere = !nav || new URL(nav.name).pathname === "/";
-        seen = !landedHere || location.pathname !== "/" || !!location.hash || sessionStorage.getItem("jj-intro") === "1" || window.matchMedia("(prefers-reduced-motion: reduce)").matches; /* 안내 페이지로 바로 들어왔거나 첫 화면의 특정 자리(#inquiry 등)로 온 사람은 모션 없이 바로 본다 — 홈페이지에만 있는 조건 */
-        if (!seen) sessionStorage.setItem("jj-intro", "1");
-      } catch { /* 저장소를 못 쓰면 모션 없이 */ }
-      if (seen) return;
-      go.current = true;
-    }
-    const t = setTimeout(() => setStage("on"), 0);
+    const t = setTimeout(() => {
+      const html = document.documentElement;
+      if (html.dataset.jj === "skip") { setTimeout(() => setStage("off"), 420); return; } // 늦게 붙었다. 흐려지는 중이니 다 걷힌 뒤에 치운다
+      if (html.dataset.jj !== "wait") { setStage("off"); return; }
+      if (performance.now() - ((window as unknown as { __jj?: number }).__jj ?? 0) > LATE_MS) { // 이미 오래 기다렸다. 모션까지 보게 하지 않고 바로 걷는다
+        html.dataset.jj = "skip";
+        setTimeout(() => { delete html.dataset.jj; setStage("off"); }, 420);
+        return;
+      }
+      html.dataset.jj = "play";
+      setStage("on");
+    }, 0);
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
     if (stage !== "out" && stage !== "fly") return;
-    const t = setTimeout(() => setStage("off"), stage === "fly" ? FLY_MS + 100 : 480);
+    if (stage === "out") delete document.documentElement.dataset.jj;
+    const t = setTimeout(() => { delete document.documentElement.dataset.jj; setStage("off"); }, stage === "fly" ? FLY_MS + 60 : 480);
     return () => clearTimeout(t);
   }, [stage]);
   /* 닫기 — 아무 키(Esc 포함)나 휠. 누른 키는 가로채지 않는다(Tab 은 그대로 다음 자리로 간다). */
   useEffect(() => {
     if (stage !== "on") return;
-    const close = () => { clearTimeout(wait.current); setStage("out"); };
+    const close = () => setStage("out");
     window.addEventListener("keydown", close);
     window.addEventListener("wheel", close, { passive: true });
     return () => { window.removeEventListener("keydown", close); window.removeEventListener("wheel", close); };
   }, [stage]);
   /* 모션이 끝나면 로고가 작아지면서 헤더의 로고 자리로 날아가 앉는다. 자리를 못 찾으면 그냥 흐려진다. */
   const land = () => {
-    let tries = 0;
-    const go = () => {
-      const el = cover.current, logo = el?.querySelector<SVGSVGElement>(".logo-intro-logo");
-      if (!el || !logo) return;
-      const to = [...document.querySelectorAll<HTMLElement>(".hdr-emblem")].map((x) => x.getBoundingClientRect()).find((r) => r.width > 0 && r.height > 0);
-      if (!to) { if (++tries < 12) { wait.current = setTimeout(go, 150); return; } setStage("out"); return; }
-      const from = logo.getBoundingClientRect(), k = to.width / (from.width * SYMBOL); // 헤더 엠블럼은 여백 없이 로고만이라 그만큼 더 키운다
-      const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2), t0 = performance.now();
-      logo.style.transformOrigin = "50% 50%";
-      const step = (now: number) => { // 다른 움직임처럼 한 장면씩 직접 옮긴다
+    const wrap = cover.current?.querySelector<HTMLElement>(".logo-intro-wrap"), logo = wrap?.querySelector<SVGSVGElement>(".logo-intro-logo");
+    const spot = () => [...document.querySelectorAll<HTMLElement>(".hdr-emblem")].map((x) => x.getBoundingClientRect()).find((r) => r.width > 0 && r.height > 0);
+    if (!wrap || !logo) return;
+    if (!spot()) { setStage("out"); return; }
+    const width = logo.getBoundingClientRect().width, t0 = performance.now();
+    logo.style.transformOrigin = "50% 50%";
+    const step = (now: number) => {
+      // 떠나는 자리(이름이 열리며 밀린다)와 앉을 자리(머리띠가 내려온다)가 아직 움직이는 중이라 장면마다 다시 잰다.
+      const to = spot(), at = wrap.getBoundingClientRect();
+      if (to) {
         const p = Math.max(0, Math.min(1, (now - t0) / FLY_MS)), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        const k = to.width / (width * SYMBOL); // 헤더 엠블럼은 여백 없이 로고만이라 그만큼 더 키운다
+        const dx = to.left + to.width / 2 - (at.left + width / 2), dy = to.top + to.height / 2 - (at.top + at.height / 2);
         logo.style.transform = `translate(${dx * e}px, ${dy * e}px) scale(${1 + (k - 1) * e})`;
-        if (p < 1) fly.current = requestAnimationFrame(step);
-      };
-      fly.current = requestAnimationFrame(step);
-      setStage("fly");
+      }
+      fly.current = requestAnimationFrame(step); // 앉은 뒤에도 덮개가 걷힐 때까지 자리를 지킨다
     };
-    go();
+    fly.current = requestAnimationFrame(step);
+    document.documentElement.dataset.jj = "fly";
+    setStage("fly");
   };
-  useEffect(() => () => { clearTimeout(wait.current); cancelAnimationFrame(fly.current); }, []);
+  useEffect(() => {
+    if (stage === "off") cancelAnimationFrame(fly.current);
+  }, [stage]);
+  useEffect(() => () => { cancelAnimationFrame(fly.current); delete document.documentElement.dataset.jj; }, []);
   if (stage === "off") return null;
-  return <div ref={cover} className={`logo-intro-cover${stage === "out" ? " out" : stage === "fly" ? " fly" : ""}`} onClick={() => { clearTimeout(wait.current); setStage("out"); }}><LogoLoader play onDone={land} /></div>;
+  return <div ref={cover} className={`logo-intro-cover${stage === "out" ? " out" : stage === "fly" ? " fly" : ""}`} onClick={() => setStage("out")}><LogoLoader play hold={stage === "wait"} onDone={land} />
+    {stage === "wait" && <svg className="logo-intro-wait" viewBox="380 200 125 92" aria-hidden="true"><path fill="#ed1c24" fillRule="evenodd" d={RING} /><path fill="#0054a6" d={J} /></svg>}
+  </div>;
 }

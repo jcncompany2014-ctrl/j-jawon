@@ -4,7 +4,17 @@
 /* 끝나면 바탕과 글자는 흐려지고 로고만 헤더 로고 자리로 날아간다(LogoIntro 의 land). */
 .logo-intro-cover.fly { pointer-events: none; } .logo-intro-cover.fly .logo-intro::before { opacity: 0; } .logo-intro-cover.fly .logo-intro-fx { opacity: 0; }
 .logo-intro-cover.fly .logo-intro .name { opacity: 0; transition: opacity .22s ease; }
-.logo-intro-cover { position: fixed; inset: 0; z-index: 2000; opacity: 1; transition: opacity .45s ease; cursor: pointer; } .logo-intro-cover.out { opacity: 0; pointer-events: none; }
+.logo-intro-cover { display: none; position: fixed; inset: 0; z-index: 2000; opacity: 1; transition: opacity .45s ease; cursor: pointer; } .logo-intro-cover.out { opacity: 0; pointer-events: none; }
+/* 덮개는 처음부터 HTML 에 있고 <html data-jj> 가 있을 때만 보인다(LogoIntro.tsx). .out 은 눌러서 넘길 때 흐려지는 동안. */
+html[data-jj] .logo-intro-cover, .logo-intro-cover.out { display: block; }
+.logo-intro.hold .logo-intro-wrap { visibility: hidden; }
+/* 느린 폰: 1초가 지나도 모션이 시작되지 않으면 멈춘 로고를 띄운다. 빈 화면으로 기다리지 않게. CSS 만으로 돌아 폰이 바빠도 나온다. */
+.logo-intro-wait { position: absolute; inset: 0; margin: auto; width: clamp(124px, 32vw, 220px); height: auto; animation: logo-intro-wait .3s ease 1.05s both; }
+@keyframes logo-intro-wait { from { opacity: 0; } to { opacity: 1; } }
+/* 덮여 있는 동안 첫 화면과 머리띠의 등장을 멈춰 둔다. 로고가 떠날 때(fly) 처음부터 시작한다. */
+html[data-jj="wait"] :is(.hero, .hdr) *, html[data-jj="play"] :is(.hero, .hdr) *, html[data-jj="wait"] :is(.hero, .hdr) *::before, html[data-jj="play"] :is(.hero, .hdr) *::before { animation-play-state: paused !important; }
+html[data-jj]:not([data-jj="skip"]) .hdr-emblem { visibility: hidden; }
+html[data-jj="skip"] .logo-intro-cover { opacity: 0; pointer-events: none; transition: opacity .4s ease; }
 .logo-intro-cover .logo-intro { min-height: 0; height: 100%; }
 .logo-intro-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .logo-intro-wrap { position: relative; display: flex; align-items: center; }
@@ -40,4 +50,4 @@
 .logo-intro-cover .logo-intro .inner b { transition: opacity .26s .06s ease, letter-spacing .4s .04s cubic-bezier(.2,.8,.2,1); }
 .logo-intro-cover .logo-intro .inner small { transition: opacity .26s .12s ease, letter-spacing .42s .08s cubic-bezier(.2,.8,.2,1); }
 .logo-intro-cover.fly .logo-intro .name { transition: opacity .18s ease; }
-@media print { .logo-intro-cover { display: none !important; } }
+@media print { .logo-intro-cover { display: none !important; } html[data-jj] .hdr-emblem { visibility: visible; } }
