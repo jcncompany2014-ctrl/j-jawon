@@ -1,24 +1,23 @@
-import { lookup } from 'node:dns/promises';
-
 /**
  * 공유 미리보기·사이트맵·대표 주소에 쓸 사이트 주소를 빌드 때 정한다.
  *
  * Vercel 은 프로젝트에 도메인을 붙이는 순간 그 도메인을 운영 주소(VERCEL_PROJECT_PRODUCTION_URL)로
  * 알려 준다 — 도메인 쪽 설정이 아직 안 끝나 열리지 않는 주소여도 그렇다. 그 값을 그대로 쓰면
- * 카카오톡 미리보기 그림과 검색용 대표 주소가 죽은 주소를 가리킨다. 그래서 실제로 열리는지
- * 확인하고, 안 열리면 언제나 열리는 vercel.app 주소를 쓴다. 도메인이 열린 뒤 다시 올리면 저절로 바뀐다.
+ * 카카오톡 미리보기 그림과 검색용 대표 주소가 죽은 주소를 가리킨다. 도메인 판 곳의 기본 화면을
+ * 가리키고 있을 수도 있어서, 주소가 있는지만 보지 않고 https 로 열어 우리 사이트(Vercel)가 답하는지 본다.
+ * 아니면 언제나 열리는 vercel.app 주소를 쓴다. 도메인이 열린 뒤 다시 올리면 저절로 바뀐다.
  */
 async function siteHost() {
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (!host) return '';
   if (host.endsWith('.vercel.app')) return host;
-  const wait = new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 4000));
   try {
-    await Promise.race([lookup(host), wait]);
-    return host;
+    const res = await fetch(`https://${host}/robots.txt`, { redirect: 'manual', signal: AbortSignal.timeout(5000) });
+    if (res.status === 200 && res.headers.has('x-vercel-id') && (await res.text()).includes('Sitemap:')) return host;
   } catch {
-    return 'j-jawon.vercel.app';
+    // 아직 안 열리는 주소
   }
+  return 'j-jawon.vercel.app';
 }
 
 /**
